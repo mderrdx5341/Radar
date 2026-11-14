@@ -1,4 +1,5 @@
 import { SimpleInvader } from '../entities/SimpleInvader';
+import { DrawingUtils } from './DrawingUtils';
 
 export class InvaderRenderer {
     private ctx: CanvasRenderingContext2D;
@@ -15,49 +16,33 @@ export class InvaderRenderer {
             if (invader.hp <= 0 || !invader.isVisible) return;
 
             this.ctx.save();
-            
-            // ЖЕСТКИЙ ФИКС ФРИЗОВ: Округляем координаты до целых пикселей!
+
+            // ЖЁСТКАЯ ФИКСАЦИЯ РАЗМЕРОВ ЭКРАНА ДЛЯ ИСКЛЮЧЕНИЯ ВЫЛЕТА КООРДИНАТ UI В NaN
             const ix = Math.round(invader.x);
             const iy = Math.round(invader.y);
             const r = Math.round(invader.radius);
 
             // 1. Отрисовка физического тела дрона (Красная точка)
-            this.ctx.fillStyle = '#f85149';
-            this.ctx.beginPath();
-            this.ctx.arc(ix, iy, r, 0, Math.PI * 2);
-            this.ctx.fill();
-            this.ctx.strokeStyle = '#ff7b72';
-            this.ctx.lineWidth = 1;
-            this.ctx.stroke();
+            DrawingUtils.drawInvaderBody(this.ctx, ix, iy, r, true);
 
             // 2. Отрисовка тактической рамки захвата цели (Квадрат вокруг БПЛА)
-            const size = 12;
-            this.ctx.strokeStyle = 'rgba(248, 81, 73, 0.6)';
-            this.ctx.lineWidth = 1;
-            // Округляем координаты рамки
-            this.ctx.strokeRect(
-                Math.round(ix - size / 2), 
-                Math.round(iy - size / 2), 
-                size, 
-                size
-            );
+            DrawingUtils.drawCaptureFrame(this.ctx, ix, iy, 12, true);
 
             // 3. Отрисовка линии жизни (HP-бар) над дроном
             const barWidth = 18;
             const barHeight = 2;
-            const barX = Math.round(ix - barWidth / 2);
             const barY = Math.round(iy - r - 6);
 
             // Подложка потерянной прочности
             this.ctx.fillStyle = 'rgba(255, 0, 0, 0.4)';
-            this.ctx.fillRect(barX, barY, barWidth, barHeight);
+            this.ctx.fillRect(Math.round(ix - barWidth / 2), barY, barWidth, barHeight);
 
             // Полоса текущего здоровья БПЛА (Округляем итоговую ширину полоски!)
             const hpPercentage = invader.hp / 100;
             const currentBarWidth = Math.round(barWidth * hpPercentage);
 
-            this.ctx.fillStyle = '#39d353'; 
-            this.ctx.fillRect(barX, barY, currentBarWidth, barHeight);
+            this.ctx.fillStyle = '#39d353';
+            this.ctx.fillRect(Math.round(ix - barWidth / 2), barY, currentBarWidth, barHeight);
 
             this.ctx.restore();
         });

@@ -1,4 +1,5 @@
 import { SimpleRadar } from '../entities/SimpleRadar';
+import { DrawingUtils } from './DrawingUtils';
 
 export class RadarRenderer {
     private ctx: CanvasRenderingContext2D;
@@ -109,25 +110,9 @@ export class RadarRenderer {
 
         // 4. Отрисовка рамки тактического выбора интерфейса (если радар выделен)
         if (selectedEntity === radar) {
-            this.drawSelectionFrame(radar.x, radar.y, '#38bdf8');
+            DrawingUtils.drawSelectionFrame(this.ctx, radar.x, radar.y, '#38bdf8', 16);
         }
 
         this.ctx.restore();
-    }
-
-    private drawSelectionFrame(x: number, y: number, color: string): void {
-        this.ctx.strokeStyle = color;
-        this.ctx.lineWidth = 1.5;
-        const offset = 16;
-        const len = 5;
-
-        // Левый верхний угол
-        this.ctx.beginPath(); this.ctx.moveTo(x - offset, y - offset + len); this.ctx.lineTo(x - offset, y - offset); this.ctx.lineTo(x - offset + len, y - offset); this.ctx.stroke();
-        // Правый верхний угол
-        this.ctx.beginPath(); this.ctx.moveTo(x + offset, y - offset + len); this.ctx.lineTo(x + offset, y - offset); this.ctx.lineTo(x + offset - len, y - offset); this.ctx.stroke();
-        // Левый нижний угол
-        this.ctx.beginPath(); this.ctx.moveTo(x - offset, y + offset - len); this.ctx.lineTo(x - offset, y + offset); this.ctx.lineTo(x - offset + len, y + offset); this.ctx.stroke();
-        // Правый нижний угол
-        this.ctx.beginPath(); this.ctx.moveTo(x + offset, y + offset - len); this.ctx.lineTo(x + offset, y + offset); this.ctx.lineTo(x + offset - len, y + offset); this.ctx.stroke();
     }
 }

@@ -1,4 +1,5 @@
 import { SimpleTurret } from '../entities/SimpleTurret';
+import { DrawingUtils } from './DrawingUtils';
 
 export class TurretRenderer {
     private ctx: CanvasRenderingContext2D;
@@ -19,50 +20,48 @@ export class TurretRenderer {
         const activeAngle = turret.currentAngle;
 
         // 1. БОЛЬШОЙ ДАЛЬНОБОЙНЫЙ СЕКТОР (КОНУС) ОБСТРЕЛА (Дальность 70px)
-        const fovAngle = Math.PI / 4; // Раскрытие 45 градусов
-        this.ctx.beginPath();
-        this.ctx.moveTo(turret.x, turret.y);
-        this.ctx.arc(
-            turret.x, 
-            turret.y, 
-            turret.attackRange, 
-            activeAngle - fovAngle, 
-            activeAngle + fovAngle
+        DrawingUtils.drawCone(
+            this.ctx,
+            turret.x, turret.y,
+            turret.attackRange,
+            activeAngle,
+            Math.PI / 4,
+            'rgba(57, 211, 83, 0.02)',
+            'rgba(57, 211, 83, 0.18)',
+            1
         );
-        this.ctx.closePath();
-        this.ctx.fillStyle = 'rgba(57, 211, 83, 0.02)'; // Мягкая зелёная заливка
-        this.ctx.fill();
-        this.ctx.strokeStyle = 'rgba(57, 211, 83, 0.18)';
-        this.ctx.lineWidth = 1;
-        this.ctx.stroke();
 
-        // 2. ПОСТОЯННЫЙ ПОДДСВЕЧЕННЫЙ ВНУТРЕННИЙ КРУГ ОБНАРУЖЕНИЯ (Радиус 45px)
-        this.ctx.beginPath();
-        this.ctx.arc(turret.x, turret.y, turret.visionRadius, 0, Math.PI * 2);
-        this.ctx.fillStyle = 'rgba(57, 211, 83, 0.03)';
-        this.ctx.fill();
-        this.ctx.strokeStyle = 'rgba(57, 211, 83, 0.25)';
-        this.ctx.lineWidth = 1;
-        this.ctx.stroke();
+        // 2. ПОСТОЯННЫЙ ПОДСВЕЧЕННЫЙ ВНУТРЕННИЙ КРУГ ОБНАРУЖЕНИЯ (Радиус 45px)
+        DrawingUtils.drawCircleArea(
+            this.ctx,
+            turret.x, turret.y,
+            turret.visionRadius,
+            'rgba(57, 211, 83, 0.03)',
+            'rgba(57, 211, 83, 0.25)',
+            1
+        );
 
         // 3. Квадратный корпус турели
-        this.ctx.fillStyle = '#238636';
-        this.ctx.fillRect(turret.x - 8, turret.y - 8, 16, 16);
-        this.ctx.strokeStyle = selectedEntity === turret ? '#58a6ff' : '#39d353'; // Голубой неон при выборе
-        this.ctx.lineWidth = 1.5;
-        this.ctx.strokeRect(turret.x - 8, turret.y - 8, 16, 16);
-            
+        const bodyColor = selectedEntity === turret ? '#58a6ff' : '#39d353';
+        DrawingUtils.drawSquareBody(
+            this.ctx,
+            turret.x, turret.y,
+            16,
+            '#238636',
+            bodyColor,
+            1.5
+        );
+
         // 4. Отрисовка постоянного физического ствола пушки ПВО (Длина 12px)
         const barrelLength = 12;
-        const barrelEndX = turret.x + Math.cos(activeAngle) * barrelLength;
-        const barrelEndY = turret.y + Math.sin(activeAngle) * barrelLength;
-
-        this.ctx.strokeStyle = '#ffffff';
-        this.ctx.lineWidth = 2.5;
-        this.ctx.beginPath();
-        this.ctx.moveTo(turret.x, turret.y);
-        this.ctx.lineTo(barrelEndX, barrelEndY);
-        this.ctx.stroke();
+        DrawingUtils.drawBar(
+            this.ctx,
+            turret.x, turret.y,
+            activeAngle,
+            barrelLength,
+            '#ffffff',
+            2.5
+        );
 
         // 5. Отрисовка боевого лазерного луча
         if (turret.currentTarget) {
@@ -70,117 +69,58 @@ export class TurretRenderer {
             const dy = turret.currentTarget.y - turret.y;
             const targetAngle = Math.atan2(dy, dx);
 
-            let fireDiff = targetAngle - activeAngle;
-            while (fireDiff < -Math.PI) fireDiff += Math.PI * 2;
-            while (fireDiff > Math.PI) fireDiff -= Math.PI * 2;
+            const barrelEndX = turret.x + Math.cos(activeAngle) * barrelLength;
+            const barrelEndY = turret.y + Math.sin(activeAngle) * barrelLength;
 
-            if (Math.abs(fireDiff) <= 0.15) {
-                this.ctx.strokeStyle = '#ff7b72'; // Красный лазер
-                this.ctx.lineWidth = 2;
-                this.ctx.beginPath();
-                this.ctx.moveTo(barrelEndX, barrelEndY);
-                this.ctx.lineTo(turret.currentTarget.x, turret.currentTarget.y);
-                this.ctx.stroke();
-            }
+            DrawingUtils.drawLaserBeam(
+                this.ctx,
+                barrelEndX, barrelEndY,
+                turret.currentTarget.x, turret.currentTarget.y,
+                activeAngle,
+                targetAngle,
+                0.15
+            );
         }
 
         // =============================================================
         // 6. ИНТЕГРАЦИЯ ТАКТИЧЕСКОГО HUD БОЕКОМПЛЕКТА И ПЕРЕЗАРЯДКИ
         // =============================================================
-        const hudY = turret.y - 20; 
+        const hudY = turret.y - 20;
 
         if (!turret.isSupplied) {
             // Пушка находится ВНЕ радиуса действия Склада БК (Автономный марш-бросок)
             if (turret.currentAmmo <= 0) {
                 // Сценарий А1: Патроны кончились полностью
-                this.ctx.fillStyle = '#ff4444'; // Критический красный
-                this.ctx.font = 'bold 10px monospace';
-                this.ctx.textAlign = 'center';
-                this.ctx.textBaseline = 'middle';
-                this.ctx.fillText('⚠️ НЕТ БК', turret.x, hudY);
+                DrawingUtils.drawHudText(this.ctx, '⚠️ НЕТ БК', turret.x, hudY, '#ff4444', 'bold 10px monospace');
             } else {
-                // Сценарий А2: ИСПРАВЛЕНО ПОД НЮАНС ИГРОКА! Патроны ещё есть, пушка стреляет,
+                // Сценарий А2: Патроны ещё есть, пушка стреляет,
                 // но горит предупреждающий оранжево-жёлтый маркер автономности и остаток снарядов!
-                this.ctx.fillStyle = '#f59e0b'; 
-                this.ctx.font = 'bold 10px monospace';
-                this.ctx.textAlign = 'center';
-                this.ctx.textBaseline = 'middle';
-                this.ctx.fillText(`⚠️ ${turret.currentAmmo}`, turret.x, hudY);
+                DrawingUtils.drawHudText(this.ctx, `⚠️ ${turret.currentAmmo}`, turret.x, hudY, '#f59e0b', 'bold 10px monospace');
             }
 
         } else if (turret.isReloading) {
             // Сценарий Б: Дозарядка магазина со склада
-            const barWidth = 28;
-            const barHeight = 4;
-            const barX = turret.x - barWidth / 2;
-            const barY = hudY - 2;
+            DrawingUtils.drawReloadBar(this.ctx, turret.x, hudY - 2, 28, 4, turret.reloadProgress);
 
-            this.ctx.fillStyle = '#ff4444';
-            this.ctx.fillRect(barX, barY, barWidth, barHeight);
-
-            this.ctx.fillStyle = '#fbbf24';
-            this.ctx.fillRect(barX, barY, barWidth * turret.reloadProgress, barHeight);
-
-            this.ctx.strokeStyle = '#0d1117';
-            this.ctx.lineWidth = 1;
-            this.ctx.strokeRect(barX, barY, barWidth, barHeight);
-
-            this.ctx.fillStyle = '#fbbf24';
-            this.ctx.font = 'bold 7px sans-serif';
-            this.ctx.textAlign = 'center';
-            this.ctx.fillText('RELOAD', turret.x, hudY - 6);
+            DrawingUtils.drawHudText(this.ctx, 'RELOAD', turret.x, hudY - 6, '#fbbf24', 'bold 7px sans-serif');
 
         } else {
             // Сценарий В: Обычная штатная стрельба в зоне склада
-            this.ctx.fillStyle = '#ffffff';
-            this.ctx.font = 'bold 9px monospace';
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-            
-            const maxCapacity = turret.hasPenalty ? 5 : turret.magazineSize;
-            this.ctx.fillText(`${turret.currentAmmo}/${maxCapacity}`, turret.x, hudY);
+            DrawingUtils.drawHudText(
+                this.ctx,
+                `${turret.currentAmmo}/${turret.hasPenalty ? 5 : turret.magazineSize}`,
+                turret.x,
+                hudY,
+                '#ffffff',
+                'bold 9px monospace'
+            );
         }
 
         // 7. Отрисовка рамки тактического выбора интерфейса
         if (selectedEntity === turret) {
-            this.drawSelectionFrame(turret.x, turret.y, '#39d353');
+            DrawingUtils.drawSelectionFrame(this.ctx, turret.x, turret.y, '#39d353', 14);
         }
 
         this.ctx.restore();
-    }
-
-    private drawSelectionFrame(x: number, y: number, color: string): void {
-        this.ctx.strokeStyle = color;
-        this.ctx.lineWidth = 1.5;
-        const offset = 14;
-        const len = 5;
-
-        // Левый верхний
-        this.ctx.beginPath();
-        this.ctx.moveTo(x - offset, y - offset + len);
-        this.ctx.lineTo(x - offset, y - offset);
-        this.ctx.lineTo(x - offset + len, y - offset);
-        this.ctx.stroke();
-
-        // Правый верхний
-        this.ctx.beginPath();
-        this.ctx.moveTo(x + offset, y - offset + len);
-        this.ctx.lineTo(x + offset, y - offset);
-        this.ctx.lineTo(x + offset - len, y - offset);
-        this.ctx.stroke();
-
-        // Левый нижний
-        this.ctx.beginPath();
-        this.ctx.moveTo(x - offset, y + offset - len);
-        this.ctx.lineTo(x - offset, y + offset);
-        this.ctx.lineTo(x - offset + len, y + offset);
-        this.ctx.stroke();
-
-        // Правый нижний
-        this.ctx.beginPath();
-        this.ctx.moveTo(x + offset, y + offset - len);
-        this.ctx.lineTo(x + offset, y + offset);
-        this.ctx.lineTo(x + offset - len, y + offset);
-        this.ctx.stroke();
     }
 }
