@@ -1,5 +1,11 @@
+/**
+ * A* pathfinding с градиентными штрафами и tangent-оптимизацией путей.
+ * Используется EnemySwarm для построения маршрутов БПЛА.
+ * @module TangentPathfinder
+ */
 import { DiscoveredHazard, Waypoint } from '../entities/RouteManager';
 
+/** Внутренний узел A* pathfinder. */
 interface PathfinderNode {
     x: number;
     y: number;
@@ -8,9 +14,16 @@ interface PathfinderNode {
     f: number;
 }
 
+/**
+ * A* pathfinder с градиентными штрафами и tangent-оптимизацией.
+ * Позволяет пошаговое выполнение (150 шагов/кадр) для блокировки UI.
+ */
 export class TangentPathfinder {
+    /** Открытый список узлов для обработки. */
     public openList: Array<PathfinderNode> = new Array<PathfinderNode>();
+    /** Закрытыйset обработанных узлов. */
     public closedSet: Set<string> = new Set();
+    /** Целевой узел. */
     public endNode: PathfinderNode | null = null;
     
     private startX: number = 0;
@@ -22,6 +35,13 @@ export class TangentPathfinder {
     private readonly dx = [0, -20, 20, 0];
     private readonly dy = [20, 0, 0, -20];
 
+    /**
+     * Запуск нового поиска пути.
+     * @param startX - начальная X.
+     * @param startY - начальная Y.
+     * @param targetX - целевая X.
+     * @param targetY - целевая Y.
+     */
     public startNewSearch(startX: number, startY: number, targetX: number, targetY: number): void {
         this.openList = new Array<PathfinderNode>();
         this.closedSet.clear();

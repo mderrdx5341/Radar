@@ -1,19 +1,27 @@
+/**
+ * Обработка ввода: клавиатура (WASD, Space, K, L) и мышь (ЛКМ, ПКМ, колёсико).
+ * @module InputManager
+ */
 export class InputManager {
+    /** Canvas элемент игры. */
     private canvas: HTMLCanvasElement;
     
-    // Текущее состояние зажатых клавиш (для непрерывного движения WASD)
+    /** Состояние зажатых клавиш (для WASD скроллинга). */
     private keys: Record<string, boolean> = {};
     
-    // Текущие экранные координаты мыши
+    /** Экранная координата X мыши. */
     private mouseX: number = 0;
+    /** Экранная координата Y мыши. */
     private mouseY: number = 0;
     
-    // Состояние кнопок мыши (0 - ЛКМ, 1 - Колесико, 2 - ПКМ)
+    /** Состояние кнопок мыши (0 - ЛКМ, 1 - Колесико, 2 - ПКМ). */
     private mouseButtons: Record<number, boolean> = {};
 
-    // Хранилища колбэков для разовых триггеров (Пауза, Покупка, Выбор)
+    /** Колбэки на разовые нажатия клавиш (Space, K, L). */
     private keyPressListeners: Record<string, () => void> = {};
+    /** Колбэки на разовые клики мыши (ЛКМ, ПКМ). */
     private mouseClickListeners: Record<number, (x: number, y: number) => void> = {};
+    /** Колбэки на разовое отпускание кнопки мыши. */
     private mouseUpListeners: Record<number, (x: number, y: number) => void> = {};
 
     constructor(canvas: HTMLCanvasElement) {
@@ -23,42 +31,52 @@ export class InputManager {
     }
 
     /**
-     * Проверяет, зажата ли клавиша в данный кадр (для WASD скроллинга)
+     * Проверяет, зажата ли клавиша (для WASD скроллинга).
+     * @param code - код клавиши (KeyW, KeyA и т.д.).
+     * @returns true если клавиша зажата.
      */
     public isKeyDown(code: string): boolean {
         return !!this.keys[code];
     }
 
     /**
-     * Проверяет, зажата ли конкретная кнопка мыши (для Pan Drag перетаскивания карты)
+     * Проверяет, зажата ли кнопка мыши (для Pan Drag).
+     * @param button - номер кнопки (0 - ЛКМ, 1 - Колесико, 2 - ПКМ).
+     * @returns true если кнопка зажата.
      */
     public isMouseButtonDown(button: number): boolean {
         return !!this.mouseButtons[button];
     }
 
     /**
-     * Возвращает текущие ЭКРАННЫЕ координаты курсора мыши
+     * Возвращает текущие экранные координаты мыши.
+     * @returns объект { x, y }.
      */
     public getMousePosition(): { x: number; y: number } {
         return { x: this.mouseX, y: this.mouseY };
     }
 
     /**
-     * Подписка на разовое нажатие клавиши (например, Space для Паузы)
+     * Подписка на разовое нажатие клавиши (Space, K, L).
+     * @param code - код клавиши.
+     * @param callback - колбэк при нажатии.
      */
     public onKeyPress(code: string, callback: () => void): void {
         this.keyPressListeners[code] = callback;
     }
 
     /**
-     * Подписка на разовый клик мыши (например, ЛКМ для покупки/выбора, ПКМ для движения турели)
+     * Подписка на разовый клик мыши (ЛКМ, ПКМ).
+     * @param button - номер кнопки (0 - ЛКМ, 2 - ПКМ).
+     * @param callback - колбэк с экранными координатами.
      */
     public onMouseClick(button: number, callback: (x: number, y: number) => void): void {
         this.mouseClickListeners[button] = callback;
     }
 
     /**
-     * Инициализация клавиатурных слушателей (Аппаратные коды KeyW, Space и т.д.)
+     * Инициализация клавиатурных слушателей (KeyW, Space и т.д.).
+     * Поддерживает как непрерывное нажатие (keys), так и разовые колбэки.
      */
     private initKeyboardListeners(): void {
         window.addEventListener('keydown', (e: KeyboardEvent) => {
@@ -78,14 +96,17 @@ export class InputManager {
     }
 
     /**
-     * НОВЫЙ МЕТОД: Подписка на разовое отпускание кнопки мыши (например, отпустить ПКМ)
+     * Подписка на разовое отпускание кнопки мыши.
+     * @param button - номер кнопки.
+     * @param callback - колбэк с экранными координатами.
      */
     public onMouseUp(button: number, callback: (x: number, y: number) => void): void {
         this.mouseUpListeners[button] = callback;
     }
 
     /**
-     * Инициализация мышиных слушателей (Координаты считываются строго относительно Canvas)
+     * Инициализация мышиных слушателей (mousedown, mousemove, mouseup, contextmenu).
+     * Координаты считываются относительно Canvas.
      */
     private initMouseListeners(): void {
         // Отключаем стандартное контекстное меню браузера при клике ПКМ по игре

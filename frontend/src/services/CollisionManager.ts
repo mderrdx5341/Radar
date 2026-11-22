@@ -1,10 +1,19 @@
+/**
+ * Обнаружение столкновений БПЛА с зданиями Player.
+ * @module CollisionManager
+ */
 import { SimpleInvader, SimpleBuilding } from '../entities';
 
+/**
+ * Менеджер столкновений — проверяет удары БПЛА-камикадзе о здания.
+ */
 export class CollisionManager {
     /**
-     * Проверяет столкновение конкретного БПЛА со всеми живыми зданиями базы.
-     * Наносит урон зданиям при успешном Suicide Strike.
-     * @returns boolean - true, если дрон врезался в здание и должен взорваться/перезагрузиться
+     * Проверяет столкновение БПЛА с живыми зданиями.
+     * Наносит 30 урона при столкновении.
+     * @param invader - БПЛА для проверки.
+     * @param buildings - здания Player.
+     * @returns true если дрон врезался.
      */
     public checkSuicideStrikes(invader: SimpleInvader, buildings: SimpleBuilding[]): boolean {
         for (const building of buildings) {

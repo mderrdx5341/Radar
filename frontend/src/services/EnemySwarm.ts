@@ -1,10 +1,23 @@
+/**
+ * Управление роем БПЛА: спавн, перестройка маршрутов, респавн.
+ * Противник — управляет волнами БПЛА-камикадзе.
+ * БПЛА не видят РЛС/ПВО пока по ним не начнут стрелять.
+ * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
+ */
 import { SimpleInvader, RouteManager, SpawnNode } from '../entities';
 import { CollisionManager } from './CollisionManager';
 import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
 
+/**
+ * Противник — управляет роем БПЛА-камикадзе.
+ * @module EnemySwarm
+ */
 export class EnemySwarm {
+    /** Активные БПЛА-камикадзе. */
     public invaders: Array<SimpleInvader> = new Array<SimpleInvader>();
+    /** Менеджер маршрутизации: точки спавна и обнаруженные опасности. */
     public routeManager: RouteManager;
+    /** Точки спавна (бункеры). */
     public spawnNodes: Array<SpawnNode> = new Array<SpawnNode>();
 
     constructor() {
@@ -12,6 +25,9 @@ export class EnemySwarm {
         this.initSwarm();
     }
 
+    /**
+     * Инициализация роя: создаёт точки спавна и стартовых БПЛА.
+     */
     public initSwarm(): void {
         this.invaders = new Array<SimpleInvader>();
         this.spawnNodes = new Array<SpawnNode>();
@@ -29,7 +45,8 @@ export class EnemySwarm {
     }
 
     /**
-     * ИСПРАВЛЕНО: Стартовая прошивка путей через мгновенный форсированный запуск А*
+     * Инициализация стартовых маршрутов для первой волны БПЛА через мгновенный A*.
+     * @param playerBuildings - здания Player для построения маршрутов.
      */
     public buildInitialFlightPlans(playerBuildings: Array<SimpleBuilding>): void {
         const hazards = this.routeManager.getDiscoveredHazards();
@@ -56,7 +73,13 @@ export class EnemySwarm {
     }
 
     /**
-     * ЦЕНТРАЛЬНЫЙ ТАКТИЧЕСКИЙ АПДЕЙТ РОЯ БПЛА
+     * Центральный тактический апдейт роя БПЛА.
+     * Обновляет состояние всех БПЛА, перестраивает маршруты при обнаружении ПВО,
+     * обрабатывает уничтоженные здания и респавн дронов.
+     * @param deltaTime - время с последнего кадра.
+     * @param collisionManager - менеджер столкновений.
+     * @param playerBuildings - здания Player.
+     * @returns количество уничтоженных БПЛА.
      */
         public update(deltaTime: number, collisionManager: CollisionManager, playerBuildings: Array<SimpleBuilding>): number {
         let downedInvadersCount = 0;

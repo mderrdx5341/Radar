@@ -1,15 +1,25 @@
+/**
+ * Система камеры: скроллинг, преобразование координат экран↔мир.
+ * @module CameraSystem
+ */
 import { InputManager } from './InputManager';
 
+/**
+ * Камера — управляет позицией и скроллингом игрового мира 1600x1200.
+ */
 export class CameraSystem {
+    /** Позиция камеры по X. */
     public x: number = 0;
+    /** Позиция камеры по Y. */
     public y: number = 0;
 
     private worldWidth: number;
     private worldHeight: number;
     private camSpeed: number = 7;
 
-    // Переменные для вычисления дельты Pan Drag (перетаскивания колёсиком)
+    /** Последняя позиция мыши X для Pan Drag. */
     private lastMouseX: number = 0;
+    /** Последняя позиция мыши Y для Pan Drag. */
     private lastMouseY: number = 0;
 
     constructor(worldWidth: number, worldHeight: number, canvasWidth: number, canvasHeight: number) {
@@ -23,7 +33,9 @@ export class CameraSystem {
     }
 
     /**
-     * Ограничивает движение камеры, чтобы экран не вылетал за пределы стратегической карты 1600x1200
+     * Ограничивает камеру границами карты 1600x1200.
+     * @param canvasWidth - ширина canvas.
+     * @param canvasHeight - высота canvas.
      */
     public clamp(canvasWidth: number, canvasHeight: number): void {
         this.x = Math.max(0, Math.min(this.worldWidth - canvasWidth, this.x));
@@ -31,7 +43,10 @@ export class CameraSystem {
     }
 
     /**
-     * Преобразует ЭКРАННЫЕ координаты курсора мыши (1280x720) в МИРОВЫЕ координаты карты (1600x1200)
+     * Преобразует экранные координаты мыши в мировые координаты карты.
+     * @param screenX - координата X на экране.
+     * @param screenY - координата Y на экране.
+     * @returns координаты X, Y в мире.
      */
     public screenToWorld(screenX: number, screenY: number): { x: number; y: number } {
         return {
@@ -41,7 +56,11 @@ export class CameraSystem {
     }
 
     /**
-     * Основной цикл обновления положения камеры за кадр
+     * Обновление положения камеры: WASD скроллинг + Pan Drag колёсиком.
+     * @param canvasWidth - ширина canvas.
+     * @param canvasHeight - высота canvas.
+     * @param input - менеджер ввода.
+     * @param isGameOver - флаг конца игры.
      */
     public update(canvasWidth: number, canvasHeight: number, input: InputManager, isGameOver: boolean): void {
         // 1. Скроллинг клавишами WASD (работает всегда, даже на паузе)

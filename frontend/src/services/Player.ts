@@ -1,18 +1,34 @@
+/**
+ * Управление базой игрока: здания, РЛС, турели, размещение, энергосеть, снабжение, ремонт.
+ * @module Player
+ */
 import { SimpleRadar, SimpleTurret, SimpleBuilding, SimpleInvader, PowerNode, RepairBay, AmmoDepot } from '../entities';
 import { PlacementManager } from '../entities/PlacementManager';
 
+/**
+ * База игрока — управляет зданиями, РЛС, турелями ПВО, энергосетью и логистикой.
+ */
 export class Player {
-    public gold: number = 400; 
+    /** Золото (не используется в песочнице). */
+    public gold: number = 400;
+    /** Станции РЛС (обнаружение БПЛА). */
     public radars: Array<SimpleRadar> = new Array<SimpleRadar>();
+    /** Турели ПВО (обстрел БПЛА). */
     public turrets: Array<SimpleTurret> = new Array<SimpleTurret>();
+    /** Здания инфраструктуры (PowerNode, RepairBay, AmmoDepot). */
     public buildings: Array<SimpleBuilding> = new Array<SimpleBuilding>();
+    /** Менеджер размещения зданий. */
     public placement: PlacementManager = new PlacementManager();
+    /** Обнаруженные БПЛА (под прицелом РЛС/ПВО). */
     public activeTargets: Array<SimpleInvader> = new Array<SimpleInvader>();
 
     constructor() {
         this.initStartingUnits();
     }
 
+    /**
+     * Инициализация стартовых юнитов (в песочнице закомментирован — карта пустая).
+     */
     public initStartingUnits(): void {
         this.gold = 400;
         this.radars = new Array<SimpleRadar>();
@@ -28,19 +44,26 @@ export class Player {
         */
     }
 
+    /** Очистка списка обнаруженных целей. */
     public clearActiveTargets(): void {
         this.activeTargets.length = 0; 
     }
 
+    /**
+     * Регистрация обнаруженного БПЛА.
+     * @param invader - обнаруженный БПЛА.
+     */
     public registerDetectedTarget(invader: SimpleInvader): void {
         if (invader.hp > 0 && !this.activeTargets.includes(invader)) {
             this.activeTargets.push(invader);
         }
     }
 
-   /**
-     * ИСПРАВЛЕНО: Честное размещение построек из меню HUD-панели на тактическую карту.
-     * Объекты защищены от NaN, строятся в идеальный упор с зазором +2px, но не накладываются друг на друга!
+    /**
+     * Размещение здания на карте.
+     * Проверяет коллизии с существующими объектами, создаёт здание нужного типа.
+     * @param worldX - координата X в мире.
+     * @param worldY - координата Y в мире.
      */
     public tryPlaceBuilding(worldX: number, worldY: number): void {
         if (!this.placement.currentBuildType) return;
@@ -102,6 +125,11 @@ export class Player {
         this.placement.cancelBuilding(); // Очищаем курсор после успешной установки
     }
 
+    /**
+     * Основной цикл обновления базы: энергосеть, снабжение БК, ремонт зданий.
+     * @param deltaTime - время с последнего кадра.
+     * @param allInvaders - все БПЛА для сканирования РЛС.
+     */
     public update(deltaTime: number, allInvaders: Array<SimpleInvader>): void {
         const liveBuildings = this.buildings.filter(b => !b.isDestroyed);
         const powerNodes = liveBuildings.filter(b => b.type === 'POWER') as Array<PowerNode>;

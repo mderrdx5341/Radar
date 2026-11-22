@@ -1,16 +1,24 @@
+/**
+ * UI взаимодействие: выбор объектов, строительство, управление.
+ * @module InterfaceService
+ */
 import { InputManager } from './InputManager';
 import { CameraSystem } from './CameraSystem';
 import { Player } from './Player';
 import { GameState } from './GameState';
 import { EntityController, TurretController, RadarController, BuildingController } from '../controllers';
 
+/**
+ * Сервис UI — обрабатывает выбор объектов, строительство и управление.
+ */
 export class InterfaceService {
-    // Полиморфная ссылка на активный низкоуровневый контроллер (РЛС или ПВО)
+    /** Активный контроллер выбранной сущности (РЛС, ПВО или здание). */
     public activeController: EntityController | null = null;
 
-    // СВОЙ ВНУТРЕННИЙ ФЛАГ УДЕРЖАНИЯ КНОПКИ (Защита от сбоев InputManager)
+    /** Внутренний флаг удержания ПКМ (защита от сбоев InputManager). */
     private isRightMouseDown: boolean = false;
 
+    /** Координаты мыши в мировом пространстве. */
     public worldMouse: { x: number; y: number } = { x: 0, y: 0 };
 
     constructor() {
@@ -20,7 +28,13 @@ export class InterfaceService {
     }
 
     /**
-     * Центральный обработчик Левой Кнопки Мыши (ЛКМ)
+     * Обработка ЛКМ: выбор здания в магазине, строительство, выбор сущности.
+     * @param screenX - экранный X.
+     * @param screenY - экранный Y.
+     * @param canvasHeight - высота canvas.
+     * @param camera - камера.
+     * @param player - Player.
+     * @param state - GameState.
      */
     public handleLeftClick(screenX: number, screenY: number, canvasHeight: number, camera: CameraSystem, player: Player, state: GameState): void {
 
@@ -79,7 +93,11 @@ export class InterfaceService {
 
 
     /**
-     * Центральный обработчик Правой Кнопки Мыши (ПКМ) — НАЖАТИЕ КНОПКИ
+     * Обработка ПКМ: отмена строительства, ручное управление выбранной сущностью.
+     * @param screenX - экранный X.
+     * @param screenY - экранный Y.
+     * @param camera - камера.
+     * @param player - Player.
      */
     public handleRightClick(screenX: number, screenY: number, camera: CameraSystem, player: Player): void {
         if (player.placement.currentBuildType) {
@@ -98,7 +116,7 @@ export class InterfaceService {
     }
 
     /**
-     * НОВЫЙ МЕТОД: Сигнал о том, что игрок физически ОТПУСТИЛ правую кнопку мыши
+     * Сигнал отпускания ПКМ — завершение ручного управления.
      */
     public handleRightMouseUp(): void {
         // Гасим флаг удержания
@@ -107,7 +125,9 @@ export class InterfaceService {
     }
 
     /**
-     * Ежекадровый апдейт движения мыши внутри gameTick
+     * Ежекадровое обновление: передаёт координаты мыши активному контроллеру.
+     * @param input - InputManager.
+     * @param worldMouse - мировые координаты мыши.
      */
     public update(input: InputManager, worldMouse: { x: number, y: number }): void {
         this.worldMouse = worldMouse;
@@ -118,6 +138,7 @@ export class InterfaceService {
         }
     }
 
+    /** Снятие выделения с текущей сущности. */
     public deselectCurrentEntity(): void {
         if (this.activeController) {
             this.activeController.onDeselect();
