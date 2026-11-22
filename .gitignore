@@ -7,3 +7,4 @@ www/*
 sonar-project.properties
 /.gigaide/
 /.idea/
+/.gigacode/
