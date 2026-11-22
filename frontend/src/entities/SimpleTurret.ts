@@ -60,6 +60,12 @@ export class SimpleTurret {
     /** Штраф при переполнении склада. */
     public hasPenalty: boolean = false; 
 
+    /**
+     * Создаёт турель ПВО.
+     * @param x - координата X.
+     * @param y - координата Y.
+     * @param name - имя.
+     */
     constructor(x: number, y: number, name: string) {
         this.x = x;
         this.y = y;
@@ -68,11 +74,21 @@ export class SimpleTurret {
         this.targetMoveY = y;
     }
 
+    /**
+     * Приказ на передислокацию турели в указанную точку.
+     * @param targetX - целевая координата X.
+     * @param targetY - целевая координата Y.
+     */
     public moveTo(targetX: number, targetY: number): void {
         this.targetMoveX = targetX;
         this.targetMoveY = targetY;
     }
 
+    /**
+     * Обновление движения и поворота ствола к цели.
+     * Перемещает турель к точке назначения и поворачивает ствол к currentTarget.
+     * @param deltaTime - время с последнего кадра.
+     */
     public updateMovement(deltaTime: number): void {
         if (this.targetMoveX !== null && this.targetMoveY !== null) {
             const dx = this.targetMoveX - this.x;
@@ -105,6 +121,12 @@ export class SimpleTurret {
         }
     }
 
+    /**
+     * Боевой тик: сканирование неба, захват ближайшей цели, стрельба и перезарядка.
+     * @param allInvaders - все БПЛА для сканирования.
+     * @param deltaTime - время с последнего кадра.
+     * @param hasGlobalRadar - есть ли активная РЛС.
+     */
     public attack(allInvaders: Array<SimpleInvader>, deltaTime: number, hasGlobalRadar: boolean): void {
         const currentMaxCapacity = this.hasPenalty ? 5 : this.magazineSize;
 
