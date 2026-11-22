@@ -8,3 +8,6 @@ sonar-project.properties
 /.gigaide/
 /.idea/
 /.gigacode/
+/arch-report.html
+/arch-graph.svg
+/arch-classes.svg

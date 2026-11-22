@@ -8,9 +8,10 @@
     "watch": "webpack --watch",
     "start": "cross-env NODE_ENV=development webpack serve",
 
-    "arch:check": "depcruise src --config .dependency-cruiser.cjs",
-    "arch:report": "depcruise src --config .dependency-cruiser.cjs --output-type err-html > arch-report.html",
-    "arch:graph": "depcruise src --include-only \"^src\" --config .dependency-cruiser.cjs --output-type dot | dot -T svg > arch-graph.svg",
+    "arch:check": "depcruise frontend --config .dependency-cruiser.js",
+    "arch:report": "depcruise frontend --config .dependency-cruiser.js --output-type err-html > arch-report.html",
+    "arch:graph": "depcruise frontend --include-only \"^frontend\" --config .dependency-cruiser.js --output-type dot | dot -T svg > arch-graph.svg",
+    "arch:classes": "tsuml2 --glob \"frontend/**/*.ts\" --outFile arch-classes.svg",
     "typecheck": "tsc --noEmit",
     "refactor:verify": "pnpm typecheck && pnpm arch:check",
 
@@ -77,6 +78,7 @@
     "ts-loader": "^9.6.2",
     "ts-node": "10.9.2",
     "tsconfig-paths": "^4.2.0",
+    "tsuml2": "^0.17.1",
     "tsx": "^4.23.15",
     "typescript": "^5.7.3",
     "webpack": "^5.112.2",
