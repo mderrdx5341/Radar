@@ -1,3 +1,8 @@
+/**
+ * Главный рендерер — координирует все подчинённые рендереры.
+ * Отрисовывает всю сцену: здания, РЛС, турели, БПЛА, UI, отладку.
+ * @module CanvasRenderer
+ */
 import { GameState, CameraSystem, InterfaceService } from '../services';
 import { EnvironmentRenderer } from './EnvironmentRenderer';
 import { UIRenderer } from './UIRenderer';
@@ -10,23 +15,42 @@ import { ResourceHarvesterRenderer } from './ResourceHarvesterRenderer';
 import { AmmoDepotRenderer } from './AmmoDepotRenderer'; 
 import { DebugRenderer } from './DebugRenderer'; 
 
+/**
+ * Главный рендерер — координирует все подчинённые рендереры.
+ */
 export class CanvasRenderer {
+    /** Canvas элемент. */
     private canvas: HTMLCanvasElement;
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
+    /** Рендерер фона и сетки. */
     private environmentRenderer: EnvironmentRenderer;
+    /** Рендерер HUD интерфейса. */
     private uiRenderer: UIRenderer;
+    /** Рендерер РЛС. */
     private radarRenderer: RadarRenderer;
+    /** Рендерер турелей ПВО. */
     private turretRenderer: TurretRenderer;
+    /** Рендерер БПЛА. */
     private invaderRenderer: InvaderRenderer;
     
+    /** Рендерер энергоблока. */
     private powerNodeRenderer: PowerNodeRenderer;
+    /** Рендерер ремонтного депо. */
     private repairBayRenderer: RepairBayRenderer;
+    /** Рендерер ресурс-шахты. */
     private resourceHarvesterRenderer: ResourceHarvesterRenderer;
+    /** Рендерер склада БК. */
     private ammoDepotRenderer: AmmoDepotRenderer; 
     
+    /** Рендерер отладочной визуализации. */
     private debugRenderer: DebugRenderer;
 
+    /**
+     * Инициализирует все подчинённые рендереры и настраивает canvas.
+     * @param canvasId - DOM-идентификатор canvas-элемента.
+     */
     constructor(canvasId: string) {
         this.canvas = document.getElementById(canvasId) as HTMLCanvasElement;
         this.ctx = this.canvas.getContext('2d')!;
@@ -46,6 +70,12 @@ export class CanvasRenderer {
         this.debugRenderer = new DebugRenderer(this.ctx);
     }
 
+    /**
+     * Отрисовка всей сцены: фон, здания, РЛС, турели, БПЛА, UI, отладка.
+     * @param state - GameState.
+     * @param camera - CameraSystem.
+     * @param interfaceService - InterfaceService.
+     */
     public render(state: GameState, camera: CameraSystem, interfaceService: InterfaceService): void {
         // ЖЕСТКАЯ ФИКСАЦИЯ РАЗМЕРОВ ЭКРАНА ДЛЯ ИСКЛЮЧЕНИЯ ВЫЛЕТА КООРДИНАТ UI В NaN
         const scrWidth = this.canvas.width;
