@@ -1,13 +1,30 @@
+/**
+ * Рендерер энергоблока — отрисовка PowerNode.
+ * @module PowerNodeRenderer
+ */
 import { PowerNode } from '../entities/buildings/PowerNode';
 
+/**
+ * Рендерер энергоблока.
+ */
 export class PowerNodeRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
+    /** Цвет энергоблока (синий). */
     private readonly buildingColor = '#58a6ff';
 
+    /**
+     * Создаёт PowerNodeRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка энергоблока.
+     * @param building - объект PowerNode.
+     */
     public draw(building: PowerNode): void {
         this.ctx.save();
 

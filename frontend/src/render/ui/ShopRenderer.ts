@@ -1,10 +1,28 @@
+/**
+ * Магазин зданий — нижняя панель с кнопками выбора.
+ * @module ShopRenderer
+ */
+
+/**
+ * Магазин зданий — нижняя панель с 5 кнопками.
+ */
 export class ShopRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
+    /**
+     * Создаёт ShopRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка нижней панели магазина.
+     * @param scrWidth - ширина экрана.
+     * @param scrHeight - высота экрана.
+     */
     public draw(scrWidth: number, scrHeight: number): void {
         const sidebarWidth = 200;
         const shopX = sidebarWidth; // ИСПРАВЛЕНО: Панель кнопок начинается СРАЗУ после левого сайдбара

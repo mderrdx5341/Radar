@@ -1,10 +1,29 @@
+/**
+ * Призрак здания при размещении — показывает превью перед постройкой.
+ * @module GhostRenderer
+ */
+
+/**
+ * Призрак здания — превью при размещении.
+ */
 export class GhostRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
+    /**
+     * Создаёт GhostRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка призрака здания.
+     * @param type - тип здания (RADAR, TURRET, POWER, REPAIR, AMMO_DEPOT).
+     * @param x - координата X.
+     * @param y - координата Y.
+     */
     public draw(type: string, x: number, y: number): void {
         if (type === 'RADAR') {
             this.ctx.beginPath();

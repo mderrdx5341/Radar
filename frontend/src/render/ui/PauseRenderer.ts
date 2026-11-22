@@ -1,10 +1,27 @@
+/**
+ * Оверлей паузы — баннер "ТАКТИЧЕСКАЯ ПАУЗА".
+ * @module PauseRenderer
+ */
+
+/**
+ * Оверлей паузы — баннер с инструкцией.
+ */
 export class PauseRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
+    /**
+     * Создаёт PauseRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка баннера паузы.
+     * @param width - ширина экрана.
+     */
     public draw(width: number): void {
         const bannerWidth = 420;
         const bannerHeight = 46;

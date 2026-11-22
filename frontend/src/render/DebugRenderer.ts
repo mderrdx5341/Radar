@@ -1,17 +1,35 @@
+/**
+ * Отладочный рендерер: heatmap опасностей, пути БПЛА, визуализация A*.
+ * @module DebugRenderer
+ */
 import { SimpleInvader, DiscoveredHazard, SpawnNode } from '../entities';
 import { Waypoint } from '../entities/RouteManager';
 import { TangentPathfinder } from '../services/TangentPathfinder';
 
+/**
+ * Отладочный рендерер — визуализация heatmap, путей БПЛА и A*.
+ */
 export class DebugRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
+    /** Шаг сетки heatmap (20px). */
     private readonly gridStep = 20;
 
+    /**
+     * Создаёт DebugRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
     /**
-     * Градиентный Heatmap-отрисовщик стоимости ячеек
+     * Отрисовка отладочной информации: heatmap, пути, A*.
+     * @param invaders - массив БПЛА.
+     * @param hazards - обнаруженные опасности.
+     * @param spawnNodes - точки спавна.
+     * @param isDebugMode - режим K (пути БПЛА).
+     * @param isWaveDebug - режим L (A*).
      */
     public draw(invaders: Array<SimpleInvader>, hazards: Array<DiscoveredHazard>, spawnNodes: Array<SpawnNode>, isDebugMode: boolean, isWaveDebug: boolean): void {
         this.ctx.save();

@@ -1,10 +1,29 @@
+/**
+ * Боковая панель телеметрии — левая панель с информацией о состоянии игры.
+ * @module SidebarRenderer
+ */
+
+/**
+ * Боковая панель — левая панель телеметрии.
+ */
 export class SidebarRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
+    /**
+     * Создаёт SidebarRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка боковой панели телеметрии.
+     * @param scrWidth - ширина экрана.
+     * @param scrHeight - высота экрана.
+     * @param state - GameState.
+     */
     public draw(scrWidth: number, scrHeight: number, state: any): void {
         this.ctx.save();
 

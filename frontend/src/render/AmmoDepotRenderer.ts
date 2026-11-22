@@ -1,13 +1,30 @@
+/**
+ * Рендерер склада боекомплекта — отрисовка AmmoDepot.
+ * @module AmmoDepotRenderer
+ */
 import { AmmoDepot } from '../entities/buildings/AmmoDepot';
 
+/**
+ * Рендерер склада БК.
+ */
 export class AmmoDepotRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
+    /** Цвет склада БК (жёлтый). */
     private readonly buildingColor = '#fbbf24';
 
+    /**
+     * Создаёт AmmoDepotRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка склада БК.
+     * @param building - объект AmmoDepot.
+     */
     public draw(building: AmmoDepot): void {
         this.ctx.save();
 

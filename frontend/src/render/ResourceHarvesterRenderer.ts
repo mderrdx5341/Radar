@@ -1,13 +1,30 @@
+/**
+ * Рендерер ресурс-шахты — отрисовка ResourceHarvester.
+ * @module ResourceHarvesterRenderer
+ */
 import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
 
+/**
+ * Рендерер ресурс-шахты.
+ */
 export class ResourceHarvesterRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
-    private readonly buildingColor = '#f2c744'; // Золотой цвет добычи ресурсов
+    /** Цвет ресурс-шахты (золотой). */
+    private readonly buildingColor = '#f2c744';
 
+    /**
+     * Создаёт ResourceHarvesterRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка ресурс-шахты.
+     * @param building - объект SimpleBuilding (ResourceHarvester).
+     */
     public draw(building: SimpleBuilding): void {
         this.ctx.save();
 

@@ -1,12 +1,28 @@
+/**
+ * HUD интерфейс: боковая панель телеметрии, магазин, пауза, призрак здания.
+ * @module UIRenderer
+ */
 import { SidebarRenderer, ShopRenderer, PauseRenderer, GhostRenderer } from './ui';
 
+/**
+ * HUD рендерер — координирует все UI элементы.
+ */
 export class UIRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
+    /** Боковая панель телеметрии. */
     private sidebar: SidebarRenderer;
+    /** Магазин зданий. */
     private shop: ShopRenderer;
+    /** Оверлей паузы. */
     private pauseBanner: PauseRenderer;
+    /** Призрак здания при размещении. */
     private ghost: GhostRenderer;
 
+    /**
+     * Создаёт UIRenderer и инициализирует подчинённые рендереры.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
         this.sidebar = new SidebarRenderer(ctx);
@@ -15,18 +31,22 @@ export class UIRenderer {
         this.ghost = new GhostRenderer(ctx);
     }
 
+    /** Боковая панель телеметрии. */
     public drawRightTelemetrySidebar(w: number, h: number, state: any): void {
         this.sidebar.draw(w, h, state);
     }
 
+    /** Магазин зданий. */
     public drawShopUI(w: number, h: number, isPaused: boolean): void {
         this.shop.draw(w, h);
     }
 
+    /** Оверлей паузы. */
     public drawPauseOverlay(w: number, h: number): void {
         this.pauseBanner.draw(w);
     }
 
+    /** Призрак здания при размещении. */
     public drawGhostBuilding(type: string, x: number, y: number): void {
         this.ctx.save();
         this.ghost.draw(type, x, y);

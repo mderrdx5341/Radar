@@ -1,13 +1,30 @@
+/**
+ * Рендерер ремонтного депо — отрисовка RepairBay.
+ * @module RepairBayRenderer
+ */
 import { RepairBay } from '../entities/buildings/RepairBay';
 
+/**
+ * Рендерер ремонтного депо.
+ */
 export class RepairBayRenderer {
+    /** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
+    /** Цвет ремонтного депо (зелёный). */
     private readonly buildingColor = '#34d399';
 
+    /**
+     * Создаёт RepairBayRenderer.
+     * @param ctx - контекст Canvas 2D.
+     */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
+    /**
+     * Отрисовка ремонтного депо.
+     * @param building - объект RepairBay.
+     */
     public draw(building: RepairBay): void {
         this.ctx.save();
 
