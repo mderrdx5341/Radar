@@ -1,6 +1,17 @@
+/**
+ * Рендерер турели ПВО (зенитной установки).
+ * Отрисовывает сектор обстрела, внутренний круг обнаружения, ствол, лазерный луч,
+ * HUD боекомплекта (НЕТ БК / остаток патронов / RELOAD / текущий боезапас).
+ *
+ * @module TurretRenderer
+ */
 import { SimpleTurret } from '../entities/SimpleTurret';
 import { DrawingUtils } from './DrawingUtils';
 
+/**
+ * Отвечает за визуализацию турели ПВО на Canvas.
+ * Турель — здание Player, которое стреляет по обнаруженным БПЛА.
+ */
 export class TurretRenderer {
     private ctx: CanvasRenderingContext2D;
 
@@ -9,9 +20,16 @@ export class TurretRenderer {
     }
 
     /**
-     * Отрисовка батареи ПВО с её радиусами, конусом, лазером и HUD боекомплекта
-     * @param turret Объект турели
-     * @param selectedEntity Текущая выбранная сущность в игре (для отрисовки рамки)
+     * Отрисовка батареи ПВО с её радиусами, конусом, лазером и HUD боекомплекта.
+     *
+     * Четыре режима HUD боекомплекта:
+     * - НЕТ БК — турель вне радиуса AmmoDepot и патроны закончились
+     * - ⚠️ N — турель вне радиуса, но патроны ещё есть
+     * - RELOAD — дозарядка магазина со склада
+     * - N/M — штатный режим (текущий/максимальный боезапас)
+     *
+     * @param turret - объект турели (SimpleTurret)
+     * @param selectedEntity - текущая выбранная сущность (для подсветки рамки)
      */
     public draw(turret: SimpleTurret, selectedEntity: any): void {
         this.ctx.save();

@@ -1,6 +1,17 @@
+/**
+ * Рендерер вражеских БПЛА.
+ * Отрисовывает тела дронов (красные круги), рамки захвата и HP-бары.
+ * Использует pixel snapping для устранения мерцаний при рендеринге.
+ *
+ * @module InvaderRenderer
+ */
 import { SimpleInvader } from '../entities/SimpleInvader';
 import { DrawingUtils } from './DrawingUtils';
 
+/**
+ * Отвечает за визуализацию БПЛА EnemySwarm на Canvas.
+ * БПЛА — вражеские юниты, которые летят к зданиям Player.
+ */
 export class InvaderRenderer {
     private ctx: CanvasRenderingContext2D;
 
@@ -9,7 +20,15 @@ export class InvaderRenderer {
     }
 
     /**
-     * Отрисовка всех активных БПЛА на карте с жестким округлением координат (Pixel Snapping)
+     * Отрисовка всех активных БПЛА на карте с pixel snapping.
+     * Pixel snapping (округление координат до целых пикселей) устраняет мерцания
+     * при рендеринге дробных координат.
+     *
+     * Не рендерит:
+     * - Уничтоженных БПЛА (hp <= 0)
+     * - Скрытых в тумане войны (!isVisible)
+     *
+     * @param invaders - массив БПЛА EnemySwarm
      */
     public drawAll(invaders: Array<SimpleInvader>): void {
         invaders.forEach(invader => {

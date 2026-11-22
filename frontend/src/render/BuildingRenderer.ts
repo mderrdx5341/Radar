@@ -1,6 +1,17 @@
+/**
+ * Рендерер зданий инфраструктуры Player.
+ * Отрисовывает восьмиугольные корпуса, центральные ядра, HP-бары и названия.
+ * Поддерживает два режима: функционирующее здание и разрушенное.
+ *
+ * @module BuildingRenderer
+ */
 import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
 import { DrawingUtils } from './DrawingUtils';
 
+/**
+ * Отвечает за визуализацию зданий инфраструктуры Player на Canvas.
+ * Здания: PowerNode (синий), RepairBay (зелёный), AmmoDepot (жёлтый), ResourceHarvester (золотой).
+ */
 export class BuildingRenderer {
     private ctx: CanvasRenderingContext2D;
 
@@ -9,7 +20,19 @@ export class BuildingRenderer {
     }
 
     /**
-     * Отрисовка всех объектов инфраструктуры базы игрока
+     * Отрисовка всех объектов инфраструктуры базы игрока.
+     *
+     * Два режима отрисовки:
+     * 1. Разрушено — серый круг с красным крестом
+     * 2. Функционирует — восьмиугольник с цветным ядром и HP-баром
+     *
+     * Цвета по типам зданий:
+     * - POWER — синий (#58a6ff)
+     * - REPAIR — зелёный (#39d353)
+     * - HARVESTER — золотой (#f2c744)
+     * - AMMO_DEPOT — жёлтый
+     *
+     * @param buildings - массив зданий Player
      */
     public drawAll(buildings: Array<SimpleBuilding>): void {
         buildings.forEach(building => {

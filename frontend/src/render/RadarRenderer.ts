@@ -1,6 +1,17 @@
+/**
+ * Рендерер РЛС (радиолокационной станции).
+ * Отрисовывает купол радара, вращающуюся антенну, конус сканирования
+ * и HUD-статус энергосети (НЕТ ТОКА / СЛАБЫЙ ТОК / СЕТЬ: ОК).
+ *
+ * @module RadarRenderer
+ */
 import { SimpleRadar } from '../entities/SimpleRadar';
 import { DrawingUtils } from './DrawingUtils';
 
+/**
+ * Отвечает за визуализацию РЛС на Canvas.
+ * РЛС — здание Player, которое обнаруживает БПЛА в секторе.
+ */
 export class RadarRenderer {
     private ctx: CanvasRenderingContext2D;
 
@@ -9,7 +20,15 @@ export class RadarRenderer {
     }
 
     /**
-     * Отрисовка радарной станции с конусом развёртки и HUD-статусом энергосети
+     * Отрисовка радарной станции с конусом развёртки и HUD-статусом энергосети.
+     *
+     * Три режима работы РЛС:
+     * - НЕТ ТОКА — обесточена (нет PowerNode в радиусе 300px)
+     * - СЛАБЫЙ ТОК — перегрузка сети (detectionRadius < 180)
+     * - СЕТЬ: ОК — работает на 100% мощности
+     *
+     * @param radar - объект РЛС (SimpleRadar)
+     * @param selectedEntity - текущая выбранная сущность (для подсветки рамки)
      */
     public draw(radar: SimpleRadar, selectedEntity: any): void {
         this.ctx.save();
