@@ -1,26 +1,46 @@
+/**
+ * БПЛА-камикадзе EnemySwarm.
+ * Летит к зданиям Player, не видя РЛС/ПВО пока по нему не начнут стрелять.
+ * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
+ * @module SimpleInvader
+ */
 import { Waypoint } from './RouteManager';
 import { SimpleTurret } from './SimpleTurret';
 
+/**
+ * Вражеский БПЛА-камикадзе.
+ */
 export class SimpleInvader {
+    /** Координата X. */
     public x: number;
+    /** Координата Y. */
     public y: number;
-    public radius: number = 6; 
+    /** Радиус (6px). */
+    public radius: number = 6;
+    /** Здоровье (100). */
     public hp: number = 100;
-    public visibilityTimer: number = 0; 
+    /** Таймер видимости (уменьшается каждый кадр). */
+    public visibilityTimer: number = 0;
 
-    // Фиксированная точка взлета по оси X, за которой закреплен этот дрон
+    /** Точка спавна по оси X (закреплён за бункером). */
     public spawnPointX: number = 0;
 
-    // Текущий угол движения дрона (в радианах). Изначально строго вниз (Math.PI / 2)
+    /** Текущий угол движения (в радианах). Изначально вниз (Math.PI / 2). */
     public moveAngle: number = Math.PI / 2;
     // Ограничение на скорость поворота за один кадр (инерция дуги)
     private turnSpeedMax: number = 0.045; 
 
-    // Индивидуальный путевой лист
-    public waypoints: Waypoint[] = []; 
+    /** Индивидуальный путевой лист от RouteManager. */
+    public waypoints: Waypoint[] = [];
 
+    /** ПВО, которые стреляли по этому БПЛА (передаются при уничтожении). */
     public attackers: Array<SimpleTurret> = new Array<SimpleTurret>();
 
+    /**
+     * Создаёт БПЛА.
+     * @param x - начальная X.
+     * @param y - начальная Y.
+     */
     constructor(x: number, y: number) {
         this.x = x;
         this.y = y;
@@ -28,17 +48,23 @@ export class SimpleInvader {
         this.waypoints = [];
     }
 
+    /** Видим ли БПЛА (visibilityTimer > 0). */
     public get isVisible(): boolean {
         return this.visibilityTimer > 0;
     }
 
+    /**
+     * Обновление таймера видимости.
+     * @param deltaTime - время с последнего кадра.
+     */
     public updateVisibility(deltaTime: number): void {
         if (deltaTime <= 0) return;
         this.visibilityTimer = Math.max(0, this.visibilityTimer - deltaTime);
     }
 
     /**
-     * Метод чистого удержания курса по путевым точкам, выданным RouteManager
+     * Движение по путевым точкам от RouteManager.
+     * Если маршрут пуст — падает строго вниз.
      */
     public moveDown(): void {
         const baseSpeed = 1.5; // Скорость полёта дрона

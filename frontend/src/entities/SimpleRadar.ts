@@ -1,37 +1,63 @@
+/**
+ * РЛС (радиолокационная станция) Player.
+ * Обнаруживает БПЛА в секторе и подсвечивает их для ПВО.
+ * @module SimpleRadar
+ */
 import { SimpleInvader } from './SimpleInvader';
 
+/**
+ * РЛС — станция обнаружения БПЛА.
+ * Сканирует в секторе 90°, обнаруженных БПЛА подсвечивает для всех ПВО.
+ */
 export class SimpleRadar {
+    /** Координата X. */
     public x: number;
+    /** Координата Y. */
     public y: number;
+    /** Имя РЛС. */
     public name: string;
-    
-    // ВЫВЕРЕННЫЕ НАСТРОЙКИ: 180 пикселей базовый радиус
-    public visionRadius: number = 180;
-    public detectionRadius: number = 180;
-    
-    public currentAngle: number = -Math.PI / 2; // Смотрит строго вверх при постройке
 
+    /** Базовый радиус обзора (180px). */
+    public visionRadius: number = 180;
+    /** Текущий радиус обнаружения (зависит от питания). */
+    public detectionRadius: number = 180;
+
+    /** Текущий угол антенны (в радианах). Изначально вверх. */
+    public currentAngle: number = -Math.PI / 2;
+
+    /** Следует ли за мышью (true при ПКМ). */
     public isTrackingMouse: boolean = false;
+    /** Целевой угол (от мыши). */
     public targetAngle: number = -Math.PI / 2;
+    /** Подключена к энергоблоку. */
     public isPowered: boolean = true;
 
+    /**
+     * Создаёт РЛС.
+     * @param x - координата X.
+     * @param y - координата Y.
+     * @param name - имя.
+     */
     constructor(x: number, y: number, name: string) {
         this.x = x;
         this.y = y;
         this.name = name;
     }
 
+    /** Включение следования за мышью. */
     public startTracking(): void {
         this.isTrackingMouse = true;
     }
 
+    /** Выключение следования за мышью. */
     public stopTracking(): void {
         this.isTrackingMouse = false;
     }
 
     /**
-     * ИСПРАВЛЕНО ДЛЯ ЗАЖАТИЯ: Каждый раз, когда контроллер передаёт новые координаты из handleMouseMove,
-     * мы обновляем цель И ПРИНУДИТЕЛЬНО взводим флаг движения приводов!
+     * Установка целевого направления (от мыши).
+     * @param targetX - целевая X.
+     * @param targetY - целевая Y.
      */
     public setTargetDirection(targetX: number, targetY: number): void {
         this.targetAngle = Math.atan2(targetY - this.y, targetX - this.x);
@@ -39,7 +65,8 @@ export class SimpleRadar {
     }
 
     /**
-     * ПЛАВНЫЙ И НЕПРЕРЫВНЫЙ ПОВОРОТ ЛУЧА (ДЛЯ handleRightClick И handleMouseMove)
+     * Плавный поворот антенны РЛС.
+     * @param deltaTime - время с последнего кадра.
      */
     public rotate(deltaTime: number): void {
         if (!this.isPowered) return;
@@ -65,6 +92,12 @@ export class SimpleRadar {
         if (this.currentAngle < 0) this.currentAngle += Math.PI * 2;
     }
 
+    /**
+     * Сканирование пространства в секторе 90°.
+     * Обнаруженных БПЛА подсвечивает (visibilityTimer = 1000).
+     * @param allInvaders - все БПЛА.
+     * @param player - Player для регистрации целей.
+     */
     public scan(allInvaders: Array<SimpleInvader>, player: any): void {
         if (!this.isPowered) return;
         

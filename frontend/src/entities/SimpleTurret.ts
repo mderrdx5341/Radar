@@ -1,34 +1,63 @@
+/**
+ * Турель ПВО Player.
+ * Стреляет по обнаруженным БПЛА, поворачивает ствол со скоростью turretRotationSpeed.
+ * @module SimpleTurret
+ */
 import { SimpleInvader } from './SimpleInvader';
 
+/**
+ * Турель ПВО — зенитная установка для обстрела БПЛА.
+ * Поворачивает ствол, стреляет лазером, использует боезапас.
+ */
 export class SimpleTurret {
+    /** Координата X. */
     public x: number;
+    /** Координата Y. */
     public y: number;
+    /** Имя турели. */
     public name: string;
-    
-    public readonly attackRange: number = 70; 
-    public readonly visionRadius: number = 45; 
-    
+
+    /** Дальность обстрела (70px). */
+    public readonly attackRange: number = 70;
+    /** Внутренний радиус обнаружения (45px). */
+    public readonly visionRadius: number = 45;
+
+    /** Текущая цель (БПЛА). */
     public currentTarget: SimpleInvader | null = null;
-    public currentAngle: number = -Math.PI / 2; 
-    
+    /** Текущий угол ствола (в радианах). */
+    public currentAngle: number = -Math.PI / 2;
+
+    /** Целевая точка перемещения X. */
     public targetMoveX: number | null = null;
+    /** Целевая точка перемещения Y. */
     public targetMoveY: number | null = null;
 
-    // МЕХАНИКА БОЕКОМПЛЕКТА
+    /** Размер магазина (10 патронов). */
     public magazineSize: number = 10;
+    /** Текущий боезапас. */
     public currentAmmo: number = 10;
-    public attackInterval: number = 200; 
+    /** Интервал стрельбы (200ms). */
+    public attackInterval: number = 200;
+    /** Таймер стрельбы. */
     public attackTimer: number = 0;
-    
+
+    /** Идёт ли перезарядка. */
     public isReloading: boolean = false;
-    public reloadDuration: number = 2000; 
+    /** Длительность перезарядки (2000ms). */
+    public reloadDuration: number = 2000;
+    /** Таймер перезарядки. */
     public reloadTimer: number = 0;
-    public reloadProgress: number = 0; 
+    /** Прогресс перезарядки (0-1). */
+    public reloadProgress: number = 0;
 
+    /** Таймер автоперезарядки в простое. */
     public idleReloadTimer: number = 0;
-    public readonly idleReloadDelay: number = 3000; 
+    /** Задержка автоперезарядки (3000ms). */
+    public readonly idleReloadDelay: number = 3000;
 
+    /** Подключена к AmmoDepot. */
     public isSupplied: boolean = false;
+    /** Штраф при переполнении склада. */
     public hasPenalty: boolean = false; 
 
     constructor(x: number, y: number, name: string) {

@@ -1,16 +1,38 @@
+/**
+ * Точка спавна БПЛА EnemySwarm.
+ * Содержит личный A* pathfinder для построения маршрутов.
+ * @module SpawnNode
+ */
 import { Waypoint, DiscoveredHazard } from './RouteManager';
 import { SimpleBuilding } from './buildings/SimpleBuilding';
 import { TangentPathfinder } from '../services/TangentPathfinder';
 
+/**
+ * Точка спавна — бункер, из которого появляются БПЛА.
+ * Содержит личный A* pathfinder для построения маршрутов.
+ */
 export class SpawnNode {
+    /** Координата X. */
     public x: number;
+    /** Координата Y. */
     public y: number;
+    /** Индекс точки спавна. */
     public index: number;
+    /** Кэшированный путь (waypoints). */
     private cachedPath: Array<Waypoint> = new Array<Waypoint>();
+    /** Личный A* pathfinder. */
     public pathfinder: TangentPathfinder;
+    /** Идёт ли поиск пути. */
     public isSearching: boolean = false;
+    /** Текущая целевая цель. */
     public currentTargetBuilding: SimpleBuilding | null = null;
 
+    /**
+     * Создаёт точку спавна.
+     * @param x - координата X.
+     * @param y - координата Y.
+     * @param index - индекс.
+     */
     constructor(x: number, y: number, index: number) {
         this.x = x;
         this.y = y;
@@ -18,12 +40,18 @@ export class SpawnNode {
         this.pathfinder = new TangentPathfinder();
     }
 
+    /**
+     * Возвращает копию кэшированного пути.
+     * @returns массив Waypoint.
+     */
     public getPathCopy(): Array<Waypoint> {
         return this.cachedPath.map(wp => ({ x: wp.x, y: wp.y }));
     }
 
     /**
-     * Инициация асинхронной покадровой сессии А* (Для рантайм-боя по 150 шагов)
+     * Запуск A* pathfinding для перестройки маршрута.
+     * @param hazards - обнаруженные опасности.
+     * @param buildings - здания Player.
      */
     public triggerRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<SimpleBuilding>): void {
         const activeBuildings = buildings.filter(b => !b.isDestroyed);
@@ -40,8 +68,9 @@ export class SpawnNode {
     }
 
     /**
-     * ЖЁСТКИЙ ФИКС ДЛЯ СТАРТА: Синхронный мгновенный просчёт без покадровых ограничений
-     * Используется строго при инициализации buildInitialFlightPlans
+     * Мгновенный просчёт маршрута (для инициализации buildInitialFlightPlans).
+     * @param hazards - обнаруженные опасности.
+     * @param buildings - здания Player.
      */
     public instantRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<SimpleBuilding>): void {
         const activeBuildings = buildings.filter(b => !b.isDestroyed);
@@ -65,6 +94,10 @@ export class SpawnNode {
         this.isSearching = false;
     }
 
+    /**
+     * Покадровый шаг A* (150 шагов за кадр).
+     * @param hazards - обнаруженные опасности.
+     */
     public processSearchTick(hazards: Array<DiscoveredHazard>): void {
         if (!this.isSearching) return;
 
