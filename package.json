@@ -7,6 +7,14 @@
     "build": "webpack",
     "watch": "webpack --watch",
     "start": "cross-env NODE_ENV=development webpack serve",
+
+    "arch:check": "depcruise src --config .dependency-cruiser.cjs",
+    "arch:report": "depcruise src --config .dependency-cruiser.cjs --output-type err-html > arch-report.html",
+    "arch:graph": "depcruise src --include-only \"^src\" --config .dependency-cruiser.cjs --output-type dot | dot -T svg > arch-graph.svg",
+    "typecheck": "tsc --noEmit",
+    "refactor:verify": "pnpm typecheck && pnpm arch:check",
+
+
     "test": "nyc mocha --require ts-node/register --require tsconfig-paths/register --require ./test-setup.ts \"frontend/src/**/*.spec.ts\"",
     "_posttest": "node -e \"const open = require('child_process').exec; open('start coverage/index.html');\"",
     "test:watch": "nodemon --watch frontend/src --ext ts --exec \"mocha --require ts-node/register --require tsconfig-paths/register --require ./test-setup.ts \\\"frontend/src/**/*.spec.ts\\\"\"",
@@ -53,6 +61,7 @@
     "chai": "^6.3.0",
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
+    "dependency-cruiser": "^18.8.0",
     "jsdom": "^30.1.3",
     "mini-css-extract-plugin": "^2.10.2",
     "mocha": "^12.0.3",
