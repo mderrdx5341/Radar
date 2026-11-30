@@ -28,7 +28,7 @@ classDiagram
             +handleRightClick(worldX, worldY) void
         }
         class BuildingController {
-            +SimpleBuilding entity
+            +Building entity
         }
     }
 
@@ -77,7 +77,7 @@ classDiagram
             +updateMovement(deltaTime) void
             +attack(allInvaders, deltaTime, hasGlobalRadar) void
         }
-        class SimpleBuilding {
+        class Building {
             <<abstract>>
             +number x, y
             +number radius = 24
@@ -127,7 +127,7 @@ classDiagram
             +number x, y, index
             +TangentPathfinder pathfinder
             +boolean isSearching
-            +SimpleBuilding currentTargetBuilding
+            +Building currentTargetBuilding
             +getPathCopy() Waypoint[]
             +triggerRecalculate(hazards, buildings) void
             +instantRecalculate(hazards, buildings) void
@@ -242,7 +242,7 @@ classDiagram
             +number gold
             +SimpleRadar[] radars
             +SimpleTurret[] turrets
-            +SimpleBuilding[] buildings
+            +Building[] buildings
             +PlacementManager placement
             +SimpleInvader[] activeTargets
             +initStartingUnits() void
@@ -302,10 +302,10 @@ classDiagram
     BuildingController ..|> EntityController : extends
 
     %% ENTITY INHERITANCE
-    PowerNode ..|> SimpleBuilding : extends
-    RepairBay ..|> SimpleBuilding : extends
-    AmmoDepot ..|> SimpleBuilding : extends
-    ResourceHarvester ..|> SimpleBuilding : extends
+    PowerNode ..|> Building : extends
+    RepairBay ..|> Building : extends
+    AmmoDepot ..|> Building : extends
+    ResourceHarvester ..|> Building : extends
 
     %% SERVICE DEPENDENCIES
     GameState --> Player : creates + updates
@@ -314,7 +314,7 @@ classDiagram
     GameState --> CollisionManager : passes to update()
     Player --> SimpleRadar : manages array + scans
     Player --> SimpleTurret : manages array + supplies
-    Player --> SimpleBuilding : manages array + powers
+    Player --> Building : manages array + powers
     Player --> PlacementManager : delegates tryPlaceBuilding()
     EnemySwarm --> SimpleInvader : manages array
     EnemySwarm --> RouteManager : delegates pathfinding
@@ -355,11 +355,11 @@ classDiagram
     SimpleTurret --> SimpleInvader : attacks + tracks
     SimpleInvader --> SimpleTurret : stores in attackers[]
     SpawnNode --> TangentPathfinder : uses for pathfinding
-    SpawnNode --> SimpleBuilding : sets currentTargetBuilding
+    SpawnNode --> Building : sets currentTargetBuilding
     RouteManager --> DiscoveredHazard : stores hazards
     RouteManager --> SimpleTurret : reportHazard receives
     CollisionManager --> SimpleInvader : checks collision
-    CollisionManager --> SimpleBuilding : checks collision + damages
+    CollisionManager --> Building : checks collision + damages
 
     %% MAIN ENTRY
     GameState --> InputManager : receives from main.ts

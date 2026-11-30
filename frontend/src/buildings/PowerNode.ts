@@ -3,12 +3,12 @@
  * Питает РЛС в радиусе 300px, макс 3 подключённых радара.
  * @module PowerNode
  */
-import { SimpleBuilding } from './SimpleBuilding';
+import { Building } from './Building';
 
 /**
  * Энергоблок — обеспечивает питанием РЛС.
  */
-export class PowerNode extends SimpleBuilding {
+export class PowerNode extends Building {
     /** Радиус покрытия (300px). */
     public powerRadius: number = 300;
     /** Количество подключённых РЛС. */

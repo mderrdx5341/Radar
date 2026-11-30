@@ -5,7 +5,7 @@
  *
  * @module BuildingRenderer
  */
-import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { Building } from '../buildings/Building';
 import { DrawingUtils } from './DrawingUtils';
 
 /**
@@ -34,7 +34,7 @@ export class BuildingRenderer {
      *
      * @param buildings - массив зданий Player
      */
-    public drawAll(buildings: Array<SimpleBuilding>): void {
+    public drawAll(buildings: Array<Building>): void {
         buildings.forEach(building => {
             this.ctx.save();
 

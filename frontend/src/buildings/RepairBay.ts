@@ -3,12 +3,12 @@
  * Восстанавливает HP зданий в радиусе 200px.
  * @module RepairBay
  */
-import { SimpleBuilding } from './SimpleBuilding';
+import { Building } from './Building';
 
 /**
  * Ремонтное депо — восстанавливает HP зданий.
  */
-export class RepairBay extends SimpleBuilding {
+export class RepairBay extends Building {
     /** Радиус ремонта (200px). */
     public repairRadius: number = 200;
     /** Количество ремонтируемых зданий. */

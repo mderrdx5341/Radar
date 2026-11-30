@@ -1,4 +1,4 @@
-export * from './SimpleBuilding';
+export * from './Building';
 export * from './PowerNode';
 export * from './RepairBay';
 export * from './ResourceHarvester';

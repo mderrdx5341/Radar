@@ -3,12 +3,12 @@
  * Начисляет золото каждые 4 секунды.
  * @module ResourceHarvester
  */
-import { SimpleBuilding } from './SimpleBuilding';
+import { Building } from './Building';
 
 /**
  * Ресурс-шахта — генерирует золото (не используется в песочнице).
  */
-export class ResourceHarvester extends SimpleBuilding {
+export class ResourceHarvester extends Building {
     /** Таймер начисления дохода. */
     private incomeTimer: number = 0;
     /** Интервал начисления (4000ms). */

@@ -2,7 +2,7 @@
  * Рендерер ресурс-шахты — отрисовка ResourceHarvester.
  * @module ResourceHarvesterRenderer
  */
-import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { Building } from '../buildings/Building';
 
 /**
  * Рендерер ресурс-шахты.
@@ -23,9 +23,9 @@ export class ResourceHarvesterRenderer {
 
     /**
      * Отрисовка ресурс-шахты.
-     * @param building - объект SimpleBuilding (ResourceHarvester).
+     * @param building - объект Building (ResourceHarvester).
      */
-    public draw(building: SimpleBuilding): void {
+    public draw(building: Building): void {
         this.ctx.save();
 
         if (building.isDestroyed) {
@@ -62,7 +62,7 @@ export class ResourceHarvesterRenderer {
         this.ctx.restore();
     }
 
-    private drawDestroyedState(building: SimpleBuilding): void {
+    private drawDestroyedState(building: Building): void {
         this.ctx.fillStyle = '#21262d';
         this.ctx.strokeStyle = '#30363d';
         this.ctx.lineWidth = 2;
@@ -80,7 +80,7 @@ export class ResourceHarvesterRenderer {
         this.ctx.stroke();
     }
 
-    private drawHealthBar(building: SimpleBuilding): void {
+    private drawHealthBar(building: Building): void {
         const barWidth = 44;
         const barHeight = 4;
         const barX = building.x - barWidth / 2;

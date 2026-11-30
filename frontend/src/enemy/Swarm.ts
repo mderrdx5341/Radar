@@ -10,7 +10,7 @@ import { RouteManager } from './routes/RouteManager';
 import { SpawnNode } from './routes/SpawnNode';
 
 import { CollisionManager } from '../services/CollisionManager';
-import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { Building } from '../buildings/Building';
 
 /**
  * Противник — управляет роем БПЛА-камикадзе.
@@ -52,7 +52,7 @@ export class Swarm {
      * Инициализация стартовых маршрутов для первой волны БПЛА через мгновенный A*.
      * @param playerBuildings - здания Player для построения маршрутов.
      */
-    public buildInitialFlightPlans(playerBuildings: Array<SimpleBuilding>): void {
+    public buildInitialFlightPlans(playerBuildings: Array<Building>): void {
         const hazards = this.routeManager.getDiscoveredHazards();
 
         if (playerBuildings && playerBuildings.length > 0) {
@@ -85,7 +85,7 @@ export class Swarm {
      * @param playerBuildings - здания Player.
      * @returns количество уничтоженных БПЛА.
      */
-        public update(deltaTime: number, collisionManager: CollisionManager, playerBuildings: Array<SimpleBuilding>): number {
+        public update(deltaTime: number, collisionManager: CollisionManager, playerBuildings: Array<Building>): number {
         let downedInvadersCount = 0;
         const hazards = this.routeManager.getDiscoveredHazards();
 

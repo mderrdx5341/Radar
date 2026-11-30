@@ -4,7 +4,7 @@
  */
 import { SimpleRadar, SimpleTurret } from '../units';
 import { SimpleInvader } from '../enemy/drones';
-import { SimpleBuilding, PowerNode, RepairBay, AmmoDepot } from '../buildings';
+import { Building, PowerNode, RepairBay, AmmoDepot } from '../buildings';
 import { PlacementManager } from './PlacementManager';
 
 /**
@@ -18,7 +18,7 @@ export class Player {
     /** Турели ПВО (обстрел БПЛА). */
     public turrets: Array<SimpleTurret> = new Array<SimpleTurret>();
     /** Здания инфраструктуры (PowerNode, RepairBay, AmmoDepot). */
-    public buildings: Array<SimpleBuilding> = new Array<SimpleBuilding>();
+    public buildings: Array<Building> = new Array<Building>();
     /** Менеджер размещения зданий. */
     public placement: PlacementManager = new PlacementManager();
     /** Обнаруженные БПЛА (под прицелом РЛС/ПВО). */
@@ -35,7 +35,7 @@ export class Player {
         this.gold = 400;
         this.radars = new Array<SimpleRadar>();
         this.turrets = new Array<SimpleTurret>();
-        this.buildings = new Array<SimpleBuilding>();
+        this.buildings = new Array<Building>();
 /*
         this.buildings.push(new PowerNode(400, 1120, 'Энергоблок ⚡'));
         this.buildings.push(new RepairBay(800, 1120, 'Ремонтный блок 🛠️'));

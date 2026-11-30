@@ -1,5 +1,5 @@
 import { EntityController } from './EntityController';
-import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { Building } from '../buildings/Building';
 
 /**
  * Контроллер для зданий инфраструктуры (PowerNode, RepairBay, AmmoDepot, ResourceHarvester).
@@ -7,13 +7,13 @@ import { SimpleBuilding } from '../buildings/SimpleBuilding';
  */
 export class BuildingController extends EntityController {
     /** Ссылка на управляемое здание инфраструктуры */
-    protected entity: SimpleBuilding;
+    protected entity: Building;
 
     /**
      * Создаёт контроллер для указанного здания.
      * @param building - здание инфраструктуры для управления
      */
-    constructor(building: SimpleBuilding) {
+    constructor(building: Building) {
         super(building);
         this.entity = building;
     }

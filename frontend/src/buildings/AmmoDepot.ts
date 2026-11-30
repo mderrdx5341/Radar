@@ -3,12 +3,12 @@
  * Снабжает турели ПВО в радиусе 350px.
  * @module AmmoDepot
  */
-import { SimpleBuilding } from './SimpleBuilding';
+import { Building } from './Building';
 
 /**
  * Склад БК — обеспечивает турели боезапасом.
  */
-export class AmmoDepot extends SimpleBuilding {
+export class AmmoDepot extends Building {
     /** Радиус снабжения (350px). */
     public supplyRadius: number = 350;
     /** Количество подключённых турелей. */
@@ -25,7 +25,7 @@ export class AmmoDepot extends SimpleBuilding {
      * @param name - имя.
      */
     constructor(x: number, y: number, name: string) {
-        // Передаем x, y, name, тип, и размеры сетки (5, 5) для конструктора SimpleBuilding
+        // Передаем x, y, name, тип, и размеры сетки (5, 5) для конструктора Building
         super(x, y, 'AMMO_DEPOT', name, 5);
         this.hp = 120;
     }

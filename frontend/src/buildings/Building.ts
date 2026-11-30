@@ -1,6 +1,6 @@
 /**
  * Базовый класс здания инфраструктуры Player.
- * @module SimpleBuilding
+ * @module Building
  */
 
 /** Тип здания инфраструктуры. */
@@ -10,7 +10,7 @@ export type InfrastructureType = 'POWER' | 'REPAIR' | 'HARVESTER' | 'AMMO_DEPOT'
  * Абстрактное базовое здание инфраструктуры.
  * Наследуются: PowerNode, RepairBay, AmmoDepot, ResourceHarvester.
  */
-export abstract class SimpleBuilding {
+export abstract class Building {
     /** Координата X. */
     public x: number;
     /** Координата Y. */

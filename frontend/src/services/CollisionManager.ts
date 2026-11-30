@@ -3,7 +3,7 @@
  * @module CollisionManager
  */
 
-import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { Building } from '../buildings/Building';
 import { SimpleInvader } from '../enemy/drones/SimpleInvader';
 
 /**
@@ -40,7 +40,7 @@ export class CollisionManager {
  * @param buildings - здания Player.
  * @returns true если дрон достиг цели и взорвался.
  */
-    public checkSuicideStrikes(invader: SimpleInvader, buildings: SimpleBuilding[]): boolean {
+    public checkSuicideStrikes(invader: SimpleInvader, buildings: Building[]): boolean {
         const reachedDestination = (invader.waypoints && invader.waypoints.length === 0) || invader.y >= 1200;
 
         if (!reachedDestination) {
