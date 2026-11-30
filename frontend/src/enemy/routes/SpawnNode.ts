@@ -5,7 +5,7 @@
  */
 import { Waypoint} from './Waypoint';
 import { DiscoveredHazard } from './DiscoveredHazard';
-import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { SimpleBuilding } from '../../buildings/SimpleBuilding';
 import { TangentPathfinder } from './TangentPathfinder';
 
 /**

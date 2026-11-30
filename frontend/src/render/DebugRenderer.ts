@@ -2,11 +2,11 @@
  * Отладочный рендерер: heatmap опасностей, пути БПЛА, визуализация A*.
  * @module DebugRenderer
  */
-import { SimpleInvader } from '../drones/SimpleInvader';
-import { SpawnNode } from '../routes/SpawnNode';
-import { DiscoveredHazard } from '../routes/DiscoveredHazard';
-import { Waypoint } from '../routes/Waypoint';
-import { TangentPathfinder } from '../routes/TangentPathfinder';
+import { SimpleInvader } from '../enemy/drones/SimpleInvader';
+import { SpawnNode } from '../enemy/routes/SpawnNode';
+import { DiscoveredHazard } from '../enemy/routes/DiscoveredHazard';
+import { Waypoint } from '../enemy/routes/Waypoint';
+import { TangentPathfinder } from '../enemy/routes/TangentPathfinder';
 
 /**
  * Отладочный рендерер — визуализация heatmap, путей БПЛА и A*.

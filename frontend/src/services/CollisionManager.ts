@@ -4,7 +4,7 @@
  */
 
 import { SimpleBuilding } from '../buildings/SimpleBuilding';
-import { SimpleInvader } from '../drones/SimpleInvader';
+import { SimpleInvader } from '../enemy/drones/SimpleInvader';
 
 /**
  * Данные визуального эффекта ударной волны взрыва (AoE).

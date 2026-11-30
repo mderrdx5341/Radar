@@ -4,7 +4,7 @@
  * @module GameState
  */
 import { Player } from './Player';
-import { EnemySwarm } from './EnemySwarm'; 
+import { Swarm } from '../enemy/Swarm';
 import { InterfaceService } from './InterfaceService';
 import { InputManager } from './InputManager';
 import { CollisionManager } from './CollisionManager';
@@ -16,7 +16,7 @@ export class GameState {
     /** База игрока: здания, РЛС, турели. */
     public player: Player;
     /** Противник: рой БПЛА. */
-    public enemySwarm: EnemySwarm;
+    public swarm: Swarm;
     /** Сервис UI: выбор объектов, строительство. */
     public interfaceService: InterfaceService;
 
@@ -37,7 +37,7 @@ export class GameState {
     constructor() {
         this.player = new Player();
         // Рой сам внутри себя создаст правильный, единый RouteManager!
-        this.enemySwarm = new EnemySwarm();
+        this.swarm = new Swarm();
         this.interfaceService = new InterfaceService();
         this.initSession();
     }
@@ -55,10 +55,10 @@ export class GameState {
         this.interfaceService.deselectCurrentEntity();
         
         this.player.initStartingUnits();
-        this.enemySwarm.initSwarm();
+        this.swarm.initSwarm();
 
         // Прошиваем БПЛА путями по стартовым бункерам
-        this.enemySwarm.buildInitialFlightPlans(this.player.buildings);
+        this.swarm.buildInitialFlightPlans(this.player.buildings);
     }
 
     /** Переключение режима отладки (клавиша K). */
@@ -98,10 +98,10 @@ export class GameState {
         this.player.clearActiveTargets();
 
         // Игрок сканирует рой
-        this.player.update(deltaTime, this.enemySwarm.invaders);
+        this.player.update(deltaTime, this.swarm.invaders);
 
         // Рой двигается и атакует бункеры
-         const downedCount = this.enemySwarm.update(deltaTime, collisionManager, this.player.buildings);
+         const downedCount = this.swarm.update(deltaTime, collisionManager, this.player.buildings);
         this.score += downedCount;
     }
 }

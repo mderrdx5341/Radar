@@ -5,7 +5,7 @@
  * @module SimpleInvader
  */
 import { Waypoint } from '../routes/Waypoint';
-import { SimpleTurret } from '../units/SimpleTurret';
+import { SimpleTurret } from '../../units/SimpleTurret';
 
 /**
  * Вражеский БПЛА-камикадзе.

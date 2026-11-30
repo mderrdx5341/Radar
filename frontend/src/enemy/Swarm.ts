@@ -4,19 +4,19 @@
  * БПЛА не видят РЛС/ПВО пока по ним не начнут стрелять.
  * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
  */
-import { SimpleInvader } from '../drones/SimpleInvader';
+import { SimpleInvader } from './drones/SimpleInvader';
 
-import { RouteManager } from '../routes/RouteManager';
-import { SpawnNode } from '../routes/SpawnNode';
+import { RouteManager } from './routes/RouteManager';
+import { SpawnNode } from './routes/SpawnNode';
 
-import { CollisionManager } from './CollisionManager';
+import { CollisionManager } from '../services/CollisionManager';
 import { SimpleBuilding } from '../buildings/SimpleBuilding';
 
 /**
  * Противник — управляет роем БПЛА-камикадзе.
  * @module EnemySwarm
  */
-export class EnemySwarm {
+export class Swarm {
     /** Активные БПЛА-камикадзе. */
     public invaders: Array<SimpleInvader> = new Array<SimpleInvader>();
     /** Менеджер маршрутизации: точки спавна и обнаруженные опасности. */

@@ -163,9 +163,9 @@ export class CanvasRenderer {
         // 2. Слой ИИ отладки фронта (Клавиши K и L)
         if (state.isDebugMode || state.isWaveDebugMode) {
             this.debugRenderer.draw(
-                state.enemySwarm.invaders, 
-                state.enemySwarm.routeManager.getDiscoveredHazards(),
-                state.enemySwarm.spawnNodes,
+                state.swarm.invaders,
+                state.swarm.routeManager.getDiscoveredHazards(),
+                state.swarm.spawnNodes,
                 state.isDebugMode,
                 state.isWaveDebugMode
             );
@@ -190,7 +190,7 @@ export class CanvasRenderer {
         });
         
         // 6. Отрисовка роя БПЛА камикадзе
-        this.invaderRenderer.drawAll(state.enemySwarm.invaders);
+        this.invaderRenderer.drawAll(state.swarm.invaders);
 
         // 6.1. Отрисовка расходящихся колец ударной волны взрыва (AoE 40px)
         const explosions = state.collisionManager?.activeExplosions;

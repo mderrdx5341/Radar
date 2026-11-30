@@ -3,7 +3,7 @@
  * Хранит точки спавна и обнаруженные опасности (ПВО).
  * @module RouteManager
  */
-import { SimpleTurret } from '../units/SimpleTurret';
+import { SimpleTurret } from '../../units/SimpleTurret';
 import { DiscoveredHazard } from './DiscoveredHazard';
 
 /**

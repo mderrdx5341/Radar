@@ -3,7 +3,7 @@
  * Стреляет по обнаруженным БПЛА, поворачивает ствол со скоростью turretRotationSpeed.
  * @module SimpleTurret
  */
-import { SimpleInvader } from '../drones/SimpleInvader';
+import { SimpleInvader } from '../enemy/drones/SimpleInvader';
 
 /**
  * Турель ПВО — зенитная установка для обстрела БПЛА.

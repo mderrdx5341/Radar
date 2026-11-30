@@ -3,7 +3,7 @@
  * @module Player
  */
 import { SimpleRadar, SimpleTurret } from '../units';
-import { SimpleInvader } from '../drones';
+import { SimpleInvader } from '../enemy/drones';
 import { SimpleBuilding, PowerNode, RepairBay, AmmoDepot } from '../buildings';
 import { PlacementManager } from './PlacementManager';
 
