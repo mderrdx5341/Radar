@@ -121,14 +121,17 @@ export class SimpleTurret {
         }
     }
 
-    /**
-     * Боевой тик: сканирование неба, захват ближайшей цели, стрельба и перезарядка.
-     * @param allInvaders - все БПЛА для сканирования.
-     * @param deltaTime - время с последнего кадра.
-     * @param hasGlobalRadar - есть ли активная РЛС.
-     */
+/**
+ * Боевой тик: удержание текущей цели, раннее наведение по данным РЛС,
+ * захват ближайшей цели, стрельба в attackRange и перезарядка.
+ * @param allInvaders - все БПЛА для сканирования.
+ * @param deltaTime - время с последнего кадра.
+ * @param hasGlobalRadar - есть ли активная РЛС.
+ */
     public attack(allInvaders: Array<SimpleInvader>, deltaTime: number, hasGlobalRadar: boolean): void {
         const currentMaxCapacity = this.hasPenalty ? 5 : this.magazineSize;
+        // Дальность предварительного наведения ствола по данным РЛС
+        const trackingRange = 220;
 
         // 1. Конвейер дозарядки ленты со Склада боеприпасов
         if (this.isReloading) {
@@ -139,7 +142,7 @@ export class SimpleTurret {
                 this.isReloading = false;
                 this.reloadTimer = 0;
                 this.reloadProgress = 0;
-                this.idleReloadTimer = 0; 
+                this.idleReloadTimer = 0;
                 this.currentAmmo = this.isSupplied ? currentMaxCapacity : 0;
             }
             return;
@@ -147,8 +150,6 @@ export class SimpleTurret {
             this.reloadProgress = 0;
         }
 
-        // ИСПРАВЛЕНО (АВТОНОМНЫЙ ХОД): Пушка БОЛЬШЕ НЕ обнуляет патроны принудительно в Player.ts!
-        // Она уходит на дозарядку ТОЛЬКО когда БК реально равен 0 и ТОЛЬКО если есть связь со складом!
         if (this.currentAmmo <= 0) {
             if (this.isSupplied) {
                 this.isReloading = true;
@@ -157,10 +158,7 @@ export class SimpleTurret {
             return;
         }
 
-        // 2. Сканирование неба и захват целей
-        let bestTarget: SimpleInvader | null = null;
-        let minDist = Infinity;
-
+        // 2. Собственное ближнее обнаружение ПВО (45px) и узкий сектор прицела
         for (let i = 0; i < allInvaders.length; i++) {
             const invader = allInvaders[i];
             if (invader.hp <= 0) continue;
@@ -171,69 +169,97 @@ export class SimpleTurret {
 
             if (dist <= this.visionRadius) {
                 invader.visibilityTimer = 1000;
-            }
-
-            if (dist <= this.attackRange) {
+            } else if (dist <= this.attackRange) {
                 const targetAngle = Math.atan2(dy, dx);
                 let angleDiff = targetAngle - this.currentAngle;
                 angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
-
-                const isInAttackCone = Math.abs(angleDiff) <= 0.3;
-                if (isInAttackCone) {
+                if (Math.abs(angleDiff) <= 0.3) {
                     invader.visibilityTimer = 1000;
-                }
-
-                const isTargetVisible = invader.isVisible || (dist <= this.visionRadius);
-                
-                if (isTargetVisible && dist < minDist) {
-                    minDist = dist;
-                    bestTarget = invader;
                 }
             }
         }
 
-        this.currentTarget = bestTarget;
-
-        // 3. Боевой тик или накопление таймера тактического затишья
+        // 3. Проверка текущей захваченной цели (НЕ бросаем цель, если она жива, видна и в радиусе)
         if (this.currentTarget) {
-            this.idleReloadTimer = 0; 
+            const dx = this.currentTarget.x - this.x;
+            const dy = this.currentTarget.y - this.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const stillVisible = this.currentTarget.isVisible || dist <= this.visionRadius;
+
+            if (this.currentTarget.hp <= 0 || !stillVisible || dist > trackingRange) {
+                this.currentTarget = null;
+            }
+        }
+
+        // 4. Поиск новой ближайшей цели, только если текущая цель отсутствует
+        if (!this.currentTarget) {
+            let bestTarget: SimpleInvader | null = null;
+            let minDist = Infinity;
+
+            for (let i = 0; i < allInvaders.length; i++) {
+                const invader = allInvaders[i];
+                if (invader.hp <= 0) continue;
+
+                const dx = invader.x - this.x;
+                const dy = invader.y - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                const isTargetVisible = invader.isVisible || dist <= this.visionRadius;
+
+                if (isTargetVisible && dist <= trackingRange && dist < minDist) {
+                    minDist = dist;
+                    bestTarget = invader;
+                }
+            }
+
+            this.currentTarget = bestTarget;
+        }
+
+        // 5. Ведение огня (только если цель вошла в боевой радиус attackRange = 70px)
+        if (this.currentTarget) {
+            this.idleReloadTimer = 0;
 
             const dx = this.currentTarget.x - this.x;
             const dy = this.currentTarget.y - this.y;
-            const targetAngle = Math.atan2(dy, dx);
-            let fireDiff = targetAngle - this.currentAngle;
-            fireDiff = Math.atan2(Math.sin(fireDiff), Math.cos(fireDiff));
+            const dist = Math.sqrt(dx * dx + dy * dy);
 
-            if (Math.abs(fireDiff) <= 0.3) {
-                this.attackTimer += deltaTime;
-                if (this.attackTimer >= this.attackInterval) {
-                    this.attackTimer = 0;
-                    this.currentTarget.hp -= 15;
-                    this.currentAmmo--;
+            if (dist <= this.attackRange) {
+                const targetAngle = Math.atan2(dy, dx);
+                let fireDiff = targetAngle - this.currentAngle;
+                fireDiff = Math.atan2(Math.sin(fireDiff), Math.cos(fireDiff));
 
-                    if (!this.currentTarget.attackers.includes(this as any)) {
-                        this.currentTarget.attackers.push(this as any);
-                    }
+                if (Math.abs(fireDiff) <= 0.3) {
+                    this.attackTimer += deltaTime;
+                    if (this.attackTimer >= this.attackInterval) {
+                        this.attackTimer = 0;
+                        this.currentTarget.hp -= 15;
+                        this.currentAmmo--;
 
-                    if (this.currentAmmo <= 0) {
-                        if (this.isSupplied) {
-                            this.isReloading = true;
+                        if (!this.currentTarget.attackers.includes(this as any)) {
+                            this.currentTarget.attackers.push(this as any);
                         }
-                        this.currentTarget = null;
+
+                        if (this.currentAmmo <= 0) {
+                            if (this.isSupplied) {
+                                this.isReloading = true;
+                            }
+                            this.currentTarget = null;
+                        }
                     }
                 }
             }
         } else {
+            // Автоперезарядка неполного магазина в тактическом простое
             if (this.isSupplied) {
                 if (this.currentAmmo < currentMaxCapacity) {
                     this.idleReloadTimer += deltaTime;
-                    
+
                     if (this.idleReloadTimer >= this.idleReloadDelay) {
                         this.isReloading = true;
                         this.attackTimer = 0;
                     }
                 } else {
-                    this.idleReloadTimer = 0; 
+                    this.idleReloadTimer = 0;
                 }
             } else {
                 this.idleReloadTimer = 0;
