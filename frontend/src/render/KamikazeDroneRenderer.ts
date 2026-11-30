@@ -9,7 +9,7 @@ import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 import { DrawingUtils } from './DrawingUtils';
 
 /**
- * Отвечает за визуализацию БПЛА EnemySwarm на Canvas.
+ * Отвечает за визуализацию БПЛА Swarm на Canvas.
  * БПЛА — вражеские юниты, которые летят к зданиям Player.
  */
 export class KamikazeDroneRenderer {
@@ -28,7 +28,7 @@ export class KamikazeDroneRenderer {
      * - Уничтоженных БПЛА (hp <= 0)
      * - Скрытых в тумане войны (!isVisible)
      *
-     * @param invaders - массив БПЛА EnemySwarm
+     * @param invaders - массив БПЛА Swarm
      */
     public drawAll(invaders: Array<KamikazeDrone>): void {
         invaders.forEach(invader => {

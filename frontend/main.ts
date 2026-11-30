@@ -15,7 +15,7 @@ canvas.height = window.innerHeight;
 
 const camera = new CameraSystem(WORLD_WIDTH, WORLD_HEIGHT, canvas.width, canvas.height);
 
-// Создаём GameState (RouteManager больше не передаём, он внутри EnemySwarm!)
+// Создаём GameState (RouteManager больше не передаём, он внутри Swarm!)
 const state = new GameState();
 
 window.addEventListener('resize', () => {
@@ -69,7 +69,7 @@ function gameTick(timestamp: number) {
         ? state.interfaceService.activeController.getEntity() 
         : null;
 
-    // ИСПРАВЛЕНО: Рендерер берет вскрытые пушки прямо из единого центра enemySwarm!
+    // ИСПРАВЛЕНО: Рендерер берет вскрытые пушки прямо из единого центра Swarm!
     renderer.render(state, camera, state.interfaceService);
 
     requestAnimationFrame(gameTick);

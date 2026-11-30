@@ -14,7 +14,7 @@ import { Building } from '../buildings/Building';
 
 /**
  * Противник — управляет роем БПЛА-камикадзе.
- * @module EnemySwarm
+ * @module Swarm
  */
 export class Swarm {
     /** Активные БПЛА-камикадзе. */
@@ -120,7 +120,7 @@ export class Swarm {
                 for (let j = playerBuildings.length - 1; j >= 0; j--) {
                     const b = playerBuildings[j];
                     if (b.hp <= 0) {
-                        console.log(`[EnemySwarm]: СТИРАНИЕ ОБЪЕКТА. Здание ${b.name} уничтожено. Удаляем из памяти базы.`);
+                        console.log(`[Swarm]: СТИРАНИЕ ОБЪЕКТА. Здание ${b.name} уничтожено. Удаляем из памяти базы.`);
                         
                         // Удаляем разрушенное здание из оригинального массива на месте (через splice)
                         playerBuildings.splice(j, 1);

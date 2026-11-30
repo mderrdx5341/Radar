@@ -1,6 +1,6 @@
 /**
  * A* pathfinding с градиентными штрафами и tangent-оптимизацией путей.
- * Используется EnemySwarm для построения маршрутов БПЛА.
+ * Используется Swarm для построения маршрутов БПЛА.
  * @module TangentPathfinder
  */
 import { DiscoveredHazard} from './DiscoveredHazard';

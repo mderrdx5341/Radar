@@ -1,5 +1,5 @@
 /**
- * Точка спавна БПЛА EnemySwarm.
+ * Точка спавна БПЛА Swarm.
  * Содержит личный A* pathfinder для построения маршрутов.
  * @module SpawnNode
  */
