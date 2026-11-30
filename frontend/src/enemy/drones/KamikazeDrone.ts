@@ -5,12 +5,12 @@
  * @module KamikazeDrone
  */
 import { Waypoint } from '../routes/Waypoint';
-import { Turret } from '../../units/Turret';
+import { ITargetable, IAttacker, TargetType } from '../../combat';
 
 /**
  * Вражеский БПЛА-камикадзе.
  */
-export class KamikazeDrone {
+export class KamikazeDrone implements ITargetable {
     /** Координата X. */
     public x: number;
     /** Координата Y. */
@@ -34,7 +34,7 @@ export class KamikazeDrone {
     public waypoints: Waypoint[] = [];
 
     /** ПВО, которые стреляли по этому БПЛА (передаются при уничтожении). */
-    public attackers: Array<Turret> = new Array<Turret>();
+    public attackers: Array<IAttacker> = new Array<IAttacker>();
 
     /**
      * Создаёт БПЛА.
@@ -47,6 +47,9 @@ export class KamikazeDrone {
         this.spawnPointX = x; // Запоминаем родной тактический коридор
         this.waypoints = [];
     }
+
+    public readonly targetType: TargetType = 'DRONE';
+    public get isDestroyed(): boolean { return this.hp <= 0; }
 
     /** Видим ли БПЛА (visibilityTimer > 0). */
     public get isVisible(): boolean {

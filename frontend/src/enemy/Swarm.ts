@@ -10,7 +10,7 @@ import { RouteManager } from './routes/RouteManager';
 import { SpawnNode } from './routes/SpawnNode';
 
 import { CollisionManager } from '../services/CollisionManager';
-import { Building } from '../buildings/Building';
+import { IAttackable } from '../combat';
 
 /**
  * Противник — управляет роем БПЛА-камикадзе.
@@ -52,7 +52,7 @@ export class Swarm {
      * Инициализация стартовых маршрутов для первой волны БПЛА через мгновенный A*.
      * @param playerBuildings - здания Player для построения маршрутов.
      */
-    public buildInitialFlightPlans(playerBuildings: Array<Building>): void {
+    public buildInitialFlightPlans(playerBuildings: Array<IAttackable>): void {
         const hazards = this.routeManager.getDiscoveredHazards();
 
         if (playerBuildings && playerBuildings.length > 0) {
@@ -85,7 +85,7 @@ export class Swarm {
      * @param playerBuildings - здания Player.
      * @returns количество уничтоженных БПЛА.
      */
-        public update(deltaTime: number, collisionManager: CollisionManager, playerBuildings: Array<Building>): number {
+        public update(deltaTime: number, collisionManager: CollisionManager, playerBuildings: Array<IAttackable>): number {
         let downedInvadersCount = 0;
         const hazards = this.routeManager.getDiscoveredHazards();
 
@@ -133,9 +133,9 @@ export class Swarm {
                     downedInvadersCount++;
                     
                     // БПЛА сливает координаты пушки в сеть радиоразведки роя
-                    invader.attackers.forEach(turret => {
+                    invader.attackers.forEach(attacker => {
                         const beforeCount = this.routeManager.getDiscoveredHazards().length;
-                        this.routeManager.reportHazard(turret);
+                        this.routeManager.reportHazard(attacker);
                         const afterCount = this.routeManager.getDiscoveredHazards().length;
                         
                         // СИТУАЦИЯ 1: ТОЧЕЧНАЯ ЛОКАЛЬНАЯ РЕАКЦИЯ НА ПВО

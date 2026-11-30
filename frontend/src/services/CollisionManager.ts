@@ -3,7 +3,7 @@
  * @module CollisionManager
  */
 
-import { Building } from '../buildings/Building';
+import { IAttackable } from '../combat';
 import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 
 /**
@@ -40,7 +40,7 @@ export class CollisionManager {
  * @param buildings - здания Player.
  * @returns true если дрон достиг цели и взорвался.
  */
-    public checkSuicideStrikes(invader: KamikazeDrone, buildings: Building[]): boolean {
+    public checkSuicideStrikes(invader: KamikazeDrone, buildings: IAttackable[]): boolean {
         const reachedDestination = (invader.waypoints && invader.waypoints.length === 0) || invader.y >= 1200;
 
         if (!reachedDestination) {

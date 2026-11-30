@@ -5,7 +5,7 @@
  */
 import { Waypoint} from './Waypoint';
 import { DiscoveredHazard } from './DiscoveredHazard';
-import { Building } from '../../buildings/Building';
+import { IAttackable  } from '../../combat';
 import { TangentPathfinder } from './TangentPathfinder';
 
 /**
@@ -26,7 +26,7 @@ export class SpawnNode {
     /** Идёт ли поиск пути. */
     public isSearching: boolean = false;
     /** Текущая целевая цель. */
-    public currentTargetBuilding: Building | null = null;
+    public currentTargetBuilding: IAttackable | null = null;
 
     /**
      * Создаёт точку спавна.
@@ -54,7 +54,7 @@ export class SpawnNode {
      * @param hazards - обнаруженные опасности.
      * @param buildings - здания Player.
      */
-    public triggerRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<Building>): void {
+    public triggerRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<IAttackable>): void {
         const activeBuildings = buildings.filter(b => !b.isDestroyed);
         if (activeBuildings.length === 0) {
             this.cachedPath = [{ x: this.x, y: this.y }, { x: this.x, y: 1200 }];
@@ -73,7 +73,7 @@ export class SpawnNode {
      * @param hazards - обнаруженные опасности.
      * @param buildings - здания Player.
      */
-    public instantRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<Building>): void {
+    public instantRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<IAttackable>): void {
         const activeBuildings = buildings.filter(b => !b.isDestroyed);
         if (activeBuildings.length === 0) {
             this.cachedPath = [{ x: this.x, y: this.y }, { x: this.x, y: 1200 }];

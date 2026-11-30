@@ -3,13 +3,13 @@
  * Стреляет по обнаруженным БПЛА, поворачивает ствол со скоростью turretRotationSpeed.
  * @module Turret
  */
-import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
+import { ITargetable, IAttacker } from '../combat';
 
 /**
  * Турель ПВО — зенитная установка для обстрела БПЛА.
  * Поворачивает ствол, стреляет лазером, использует боезапас.
  */
-export class Turret {
+export class Turret implements IAttacker {
     /** Координата X. */
     public x: number;
     /** Координата Y. */
@@ -23,7 +23,7 @@ export class Turret {
     public readonly visionRadius: number = 45;
 
     /** Текущая цель (БПЛА). */
-    public currentTarget: KamikazeDrone | null = null;
+    public currentTarget: ITargetable | null = null;
     /** Текущий угол ствола (в радианах). */
     public currentAngle: number = -Math.PI / 2;
 
@@ -130,7 +130,7 @@ export class Turret {
  * @param deltaTime - время с последнего кадра.
  * @param hasGlobalRadar - есть ли активная РЛС.
  */
-    public attack(allInvaders: Array<KamikazeDrone>, deltaTime: number, hasGlobalRadar: boolean): void {
+    public attack(allInvaders: Array<ITargetable>, deltaTime: number, hasGlobalRadar: boolean): void {
         const currentMaxCapacity = this.hasPenalty ? 5 : this.magazineSize;
         // Дальность предварительного наведения ствола по данным РЛС
         const trackingRange = 220;
@@ -197,7 +197,7 @@ export class Turret {
 
         // 4. Пересмотр ближайшей цели: пока огонь по текущей не открыт — сравниваем каждый тик
         if (!this.currentTarget || !this.isEngaging) {
-            let bestTarget: KamikazeDrone | null = null;
+            let bestTarget: ITargetable | null = null;
             let minDist = Infinity;
 
             for (let i = 0; i < allInvaders.length; i++) {
@@ -245,8 +245,8 @@ export class Turret {
                         this.currentTarget.hp -= 15;
                         this.currentAmmo--;
 
-                        if (!this.currentTarget.attackers.includes(this as any)) {
-                            this.currentTarget.attackers.push(this as any);
+                        if (!this.currentTarget.attackers.includes(this)) {
+                            this.currentTarget.attackers.push(this);
                         }
 
                         if (this.currentAmmo <= 0) {
