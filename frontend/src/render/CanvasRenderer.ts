@@ -33,7 +33,7 @@ export class CanvasRenderer {
     /** Рендерер турелей ПВО. */
     private turretRenderer: TurretRenderer;
     /** Рендерер БПЛА. */
-    private KamikazeDroneRenderer: KamikazeDroneRenderer;
+    private kamikazeDroneRenderer: KamikazeDroneRenderer;
     
     /** Рендерер энергоблока. */
     private powerNodeRenderer: PowerNodeRenderer;
@@ -60,7 +60,7 @@ export class CanvasRenderer {
         this.uiRenderer = new UIRenderer(this.ctx);
         this.radarRenderer = new RadarRenderer(this.ctx);
         this.turretRenderer = new TurretRenderer(this.ctx);
-        this.KamikazeDroneRenderer = new KamikazeDroneRenderer(this.ctx);
+        this.kamikazeDroneRenderer = new KamikazeDroneRenderer(this.ctx);
         
         this.powerNodeRenderer = new PowerNodeRenderer(this.ctx);
         this.repairBayRenderer = new RepairBayRenderer(this.ctx);
@@ -190,7 +190,7 @@ export class CanvasRenderer {
         });
         
         // 6. Отрисовка роя БПЛА камикадзе
-        this.KamikazeDroneRenderer.drawAll(state.swarm.invaders);
+        this.kamikazeDroneRenderer.drawAll(state.swarm.invaders);
 
         // 6.1. Отрисовка расходящихся колец ударной волны взрыва (AoE 40px)
         const explosions = state.collisionManager?.activeExplosions;
