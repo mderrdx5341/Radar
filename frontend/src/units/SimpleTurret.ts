@@ -58,7 +58,9 @@ export class SimpleTurret {
     /** Подключена к AmmoDepot. */
     public isSupplied: boolean = false;
     /** Штраф при переполнении склада. */
-    public hasPenalty: boolean = false; 
+    public hasPenalty: boolean = false;
+    /** Огонь по текущей цели уже открыт — цель захвачена и не подлежит пересмотру */
+    private isEngaging: boolean = false;
 
     /**
      * Создаёт турель ПВО.
@@ -155,6 +157,7 @@ export class SimpleTurret {
                 this.isReloading = true;
             }
             this.currentTarget = null;
+            this.isEngaging = false;
             return;
         }
 
@@ -188,11 +191,12 @@ export class SimpleTurret {
 
             if (this.currentTarget.hp <= 0 || !stillVisible || dist > trackingRange) {
                 this.currentTarget = null;
+                this.isEngaging = false;
             }
         }
 
-        // 4. Поиск новой ближайшей цели, только если текущая цель отсутствует
-        if (!this.currentTarget) {
+        // 4. Пересмотр ближайшей цели: пока огонь по текущей не открыт — сравниваем каждый тик
+        if (!this.currentTarget || !this.isEngaging) {
             let bestTarget: SimpleInvader | null = null;
             let minDist = Infinity;
 
@@ -210,6 +214,11 @@ export class SimpleTurret {
                     minDist = dist;
                     bestTarget = invader;
                 }
+            }
+
+            if (bestTarget !== this.currentTarget) {
+                // Цель сменилась до открытия огня — прогресс наведения начинаем заново
+                this.attackTimer = 0;
             }
 
             this.currentTarget = bestTarget;
@@ -232,6 +241,7 @@ export class SimpleTurret {
                     this.attackTimer += deltaTime;
                     if (this.attackTimer >= this.attackInterval) {
                         this.attackTimer = 0;
+                        this.isEngaging = true;
                         this.currentTarget.hp -= 15;
                         this.currentAmmo--;
 
@@ -244,6 +254,7 @@ export class SimpleTurret {
                                 this.isReloading = true;
                             }
                             this.currentTarget = null;
+                            this.isEngaging = false;
                         }
                     }
                 }
