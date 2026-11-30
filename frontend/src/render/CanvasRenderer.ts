@@ -1,9 +1,11 @@
 /**
  * Главный рендерер — координирует все подчинённые рендереры.
  * Отрисовывает всю сцену: здания, РЛС, турели, БПЛА, UI, отладку.
+ * Работает только с моделью вида (RenderView) — о сервисах не знает.
  * @module CanvasRenderer
  */
-import { GameState, CameraSystem, InterfaceService } from '../services';
+import { PowerNode, RepairBay, AmmoDepot, ResourceHarvester } from '../buildings';
+import { RenderView, SelectedEntity } from './RenderView';
 import { EnvironmentRenderer } from './EnvironmentRenderer';
 import { UIRenderer } from './UIRenderer';
 import { RadarRenderer } from './RadarRenderer';
@@ -12,71 +14,69 @@ import { KamikazeDroneRenderer } from './KamikazeDroneRenderer';
 import { PowerNodeRenderer } from './PowerNodeRenderer';
 import { RepairBayRenderer } from './RepairBayRenderer';
 import { ResourceHarvesterRenderer } from './ResourceHarvesterRenderer';
-import { AmmoDepotRenderer } from './AmmoDepotRenderer'; 
-import { DebugRenderer } from './DebugRenderer'; 
+import { AmmoDepotRenderer } from './AmmoDepotRenderer';
+import { DebugRenderer } from './DebugRenderer';
 
 /**
  * Главный рендерер — координирует все подчинённые рендереры.
  */
 export class CanvasRenderer {
-    /** Canvas элемент. */
+/** Canvas элемент. */
     private canvas: HTMLCanvasElement;
-    /** Контекст Canvas 2D. */
+/** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
-    /** Рендерер фона и сетки. */
+/** Рендерер фона и сетки. */
     private environmentRenderer: EnvironmentRenderer;
-    /** Рендерер HUD интерфейса. */
+/** Рендерер HUD интерфейса. */
     private uiRenderer: UIRenderer;
-    /** Рендерер РЛС. */
+/** Рендерер РЛС. */
     private radarRenderer: RadarRenderer;
-    /** Рендерер турелей ПВО. */
+/** Рендерер турелей ПВО. */
     private turretRenderer: TurretRenderer;
-    /** Рендерер БПЛА. */
+/** Рендерер БПЛА. */
     private kamikazeDroneRenderer: KamikazeDroneRenderer;
-    
-    /** Рендерер энергоблока. */
+
+/** Рендерер энергоблока. */
     private powerNodeRenderer: PowerNodeRenderer;
-    /** Рендерер ремонтного депо. */
+/** Рендерер ремонтного депо. */
     private repairBayRenderer: RepairBayRenderer;
-    /** Рендерер ресурс-шахты. */
+/** Рендерер ресурс-шахты. */
     private resourceHarvesterRenderer: ResourceHarvesterRenderer;
-    /** Рендерер склада БК. */
-    private ammoDepotRenderer: AmmoDepotRenderer; 
-    
-    /** Рендерер отладочной визуализации. */
+/** Рендерер склада БК. */
+    private ammoDepotRenderer: AmmoDepotRenderer;
+
+/** Рендерер отладочной визуализации. */
     private debugRenderer: DebugRenderer;
 
-    /**
-     * Инициализирует все подчинённые рендереры и настраивает canvas.
-     * @param canvasId - DOM-идентификатор canvas-элемента.
-     */
+/**
+ * Инициализирует все подчинённые рендереры и настраивает canvas.
+ * @param canvasId - DOM-идентификатор canvas-элемента.
+ */
     constructor(canvasId: string) {
         this.canvas = document.getElementById(canvasId) as HTMLCanvasElement;
         this.ctx = this.canvas.getContext('2d')!;
         this.ctx.imageSmoothingEnabled = false;
-        
+
         this.environmentRenderer = new EnvironmentRenderer(this.ctx);
         this.uiRenderer = new UIRenderer(this.ctx);
         this.radarRenderer = new RadarRenderer(this.ctx);
         this.turretRenderer = new TurretRenderer(this.ctx);
         this.kamikazeDroneRenderer = new KamikazeDroneRenderer(this.ctx);
-        
+
         this.powerNodeRenderer = new PowerNodeRenderer(this.ctx);
         this.repairBayRenderer = new RepairBayRenderer(this.ctx);
         this.resourceHarvesterRenderer = new ResourceHarvesterRenderer(this.ctx);
-        this.ammoDepotRenderer = new AmmoDepotRenderer(this.ctx); 
-        
+        this.ammoDepotRenderer = new AmmoDepotRenderer(this.ctx);
+
         this.debugRenderer = new DebugRenderer(this.ctx);
     }
 
-    /**
-     * Отрисовка всей сцены: фон, здания, РЛС, турели, БПЛА, UI, отладка.
-     * @param state - GameState.
-     * @param camera - CameraSystem.
-     * @param interfaceService - InterfaceService.
-     */
-    public render(state: GameState, camera: CameraSystem, interfaceService: InterfaceService): void {
+/**
+ * Отрисовка всей сцены: фон, здания, РЛС, турели, БПЛА, UI, отладка.
+ * @param view - модель вида (RenderView), собранная в main.ts.
+ */
+    public render(view: RenderView): void {
         // ЖЕСТКАЯ ФИКСАЦИЯ РАЗМЕРОВ ЭКРАНА ДЛЯ ИСКЛЮЧЕНИЯ ВЫЛЕТА КООРДИНАТ UI В NaN
         const scrWidth = this.canvas.width;
         const scrHeight = this.canvas.height;
@@ -84,71 +84,70 @@ export class CanvasRenderer {
         this.environmentRenderer.clearScreen(scrWidth, scrHeight);
 
         this.ctx.save();
-        this.ctx.translate(-camera.x, -camera.y);
+        this.ctx.translate(-view.cameraX, -view.cameraY);
 
         this.environmentRenderer.drawGrid(1600, 1200);
         this.environmentRenderer.drawBasePerimeter(1600);
-        
-        const selectedEntity = interfaceService.activeController?.getEntity() || null;
+
+        const selectedEntity = view.selected;
 
         // 1. Отрисовка контекстных неоновых радиусов и кабелей снабжения при клике ЛКМ
         if (selectedEntity) {
             this.ctx.save();
             this.ctx.lineWidth = 1.5;
 
-            if (selectedEntity.type === 'POWER') {
+            if (selectedEntity instanceof PowerNode) {
                 this.ctx.strokeStyle = 'rgba(56, 139, 253, 0.35)';
                 this.ctx.beginPath();
-                this.ctx.arc(selectedEntity.x, selectedEntity.y, (selectedEntity as any).powerRadius || 300, 0, Math.PI * 2);
+                this.ctx.arc(selectedEntity.x, selectedEntity.y, selectedEntity.powerRadius, 0, Math.PI * 2);
                 this.ctx.stroke();
 
                 this.ctx.strokeStyle = 'rgba(56, 139, 253, 0.6)';
                 this.ctx.setLineDash([4, 4]);
-                state.player.radars.forEach((radar: any) => {
+                view.radars.forEach((radar) => {
                     const distSq = (selectedEntity.x - radar.x) ** 2 + (selectedEntity.y - radar.y) ** 2;
-                    if (distSq <= (300 * 300)) {
+                    if (distSq <= (selectedEntity.powerRadius * selectedEntity.powerRadius)) {
                         this.ctx.beginPath();
                         this.ctx.moveTo(selectedEntity.x, selectedEntity.y);
                         this.ctx.lineTo(radar.x, radar.y);
                         this.ctx.stroke();
                     }
                 });
-                
-            } else if (selectedEntity.type === 'AMMO_DEPOT') {
+
+            } else if (selectedEntity instanceof AmmoDepot) {
                 this.ctx.strokeStyle = 'rgba(242, 199, 68, 0.35)';
                 this.ctx.beginPath();
-                this.ctx.arc(selectedEntity.x, selectedEntity.y, (selectedEntity as any).supplyRadius || 350, 0, Math.PI * 2);
+                this.ctx.arc(selectedEntity.x, selectedEntity.y, selectedEntity.supplyRadius, 0, Math.PI * 2);
                 this.ctx.stroke();
 
-                const a = selectedEntity as any;
-                const isOver = a.connectedTurretsCount > a.maxSafeLoad;
+                const isOver = selectedEntity.connectedTurretsCount > selectedEntity.maxSafeLoad;
                 this.ctx.strokeStyle = isOver ? 'rgba(245, 158, 11, 0.7)' : 'rgba(242, 199, 68, 0.6)';
                 this.ctx.setLineDash([4, 4]);
-                
-                state.player.turrets.forEach((turret: any) => {
+
+                view.turrets.forEach((turret) => {
                     const distSq = (selectedEntity.x - turret.x) ** 2 + (selectedEntity.y - turret.y) ** 2;
-                    if (distSq <= (350 * 350)) {
+                    if (distSq <= (selectedEntity.supplyRadius * selectedEntity.supplyRadius)) {
                         this.ctx.beginPath();
                         this.ctx.moveTo(selectedEntity.x, selectedEntity.y);
                         this.ctx.lineTo(turret.x, turret.y);
                         this.ctx.stroke();
                     }
                 });
-                
-            } else if (selectedEntity.type === 'REPAIR') {
+
+            } else if (selectedEntity instanceof RepairBay) {
                 this.ctx.strokeStyle = 'rgba(57, 211, 83, 0.35)';
                 this.ctx.beginPath();
-                this.ctx.arc(selectedEntity.x, selectedEntity.y, (selectedEntity as any).repairRadius || 200, 0, Math.PI * 2);
+                this.ctx.arc(selectedEntity.x, selectedEntity.y, selectedEntity.repairRadius, 0, Math.PI * 2);
                 this.ctx.stroke();
 
                 this.ctx.strokeStyle = 'rgba(57, 211, 83, 0.5)';
                 this.ctx.setLineDash([4, 4]);
-                state.player.buildings.forEach((b: any) => {
+                view.buildings.forEach((b) => {
                     if (b === selectedEntity || b.type === 'REPAIR' || b.isDestroyed) return;
                     const maxLimit = b.maxHp || 100;
                     if (b.hp < maxLimit) {
                         const distSq = (selectedEntity.x - b.x) ** 2 + (selectedEntity.y - b.y) ** 2;
-                        if (distSq <= (200 * 200)) {
+                        if (distSq <= (selectedEntity.repairRadius * selectedEntity.repairRadius)) {
                             this.ctx.beginPath();
                             this.ctx.moveTo(selectedEntity.x, selectedEntity.y);
                             this.ctx.lineTo(b.x, b.y);
@@ -161,39 +160,40 @@ export class CanvasRenderer {
         }
 
         // 2. Слой ИИ отладки фронта (Клавиши K и L)
-        if (state.isDebugMode || state.isWaveDebugMode) {
+        if (view.debug.showPaths || view.debug.showAStar) {
             this.debugRenderer.draw(
-                state.swarm.invaders,
-                state.swarm.routeManager.getDiscoveredHazards(),
-                state.swarm.spawnNodes,
-                state.isDebugMode,
-                state.isWaveDebugMode
+            view.drones,
+            view.debug.hazards,
+            view.debug.spawnNodes,
+            view.debug.showPaths,
+            view.debug.showAStar
             );
         }
 
         // 3. Покомпонентная чистая отрисовка инфраструктуры построек базы
-        state.player.buildings.forEach((building: any) => {
-            if (building.type === 'POWER') this.powerNodeRenderer.draw(building);
-            else if (building.type === 'REPAIR') this.repairBayRenderer.draw(building);
-            else if (building.type === 'AMMO_DEPOT') this.ammoDepotRenderer.draw(building);
-            else if (building.type === 'HARVESTER') this.resourceHarvesterRenderer.draw(building);
+        view.buildings.forEach((building) => {
+            if (building instanceof PowerNode) this.powerNodeRenderer.draw(building);
+            else if (building instanceof RepairBay) this.repairBayRenderer.draw(building);
+            else if (building instanceof AmmoDepot) this.ammoDepotRenderer.draw(building);
+            else if (building instanceof ResourceHarvester) this.resourceHarvesterRenderer.draw(building);
         });
-        
+
+
         // 4. Отрисовка радарных станций
-        state.player.radars.forEach((radar: any) => {
+        view.radars.forEach((radar) => {
             this.radarRenderer.draw(radar, selectedEntity);
         });
 
         // 5. Отрисовка пушек ПВО с HUD-счётчиками патронов
-        state.player.turrets.forEach((turret: any) => {
+        view.turrets.forEach((turret) => {
             this.turretRenderer.draw(turret, selectedEntity);
         });
-        
+
         // 6. Отрисовка роя БПЛА камикадзе
-        this.kamikazeDroneRenderer.drawAll(state.swarm.invaders);
+        this.kamikazeDroneRenderer.drawAll(view.drones);
 
         // 6.1. Отрисовка расходящихся колец ударной волны взрыва (AoE 40px)
-        const explosions = state.collisionManager?.activeExplosions;
+        const explosions = view.explosions;
         if (explosions && explosions.length > 0) {
             this.ctx.save();
             this.ctx.setLineDash([]);
@@ -226,11 +226,11 @@ export class CanvasRenderer {
         }
 
         // 7. Отрисовка призрака чертежа за курсором мыши
-        if (state.player.placement.currentBuildType && !state.isGameOver) {
+        if (view.ghostType && !view.hud.isGameOver) {
             this.uiRenderer.drawGhostBuilding(
-                state.player.placement.currentBuildType, 
-                interfaceService.worldMouse.x, 
-                interfaceService.worldMouse.y
+            view.ghostType,
+            view.ghostX,
+            view.ghostY
             );
         }
 
@@ -240,18 +240,18 @@ export class CanvasRenderer {
         // 4. СЛОЙ ИНТЕРФЕЙСА HUD С СИНХРОНИЗИРОВАННЫМИ ПАРАМЕТРАМИ РАЗМЕРОВ
         // =============================================================
         // Отрисовка нижнего магазина кнопок (ужатого под сайдбар)
-        this.uiRenderer.drawShopUI(scrWidth, scrHeight, state.isPaused && !state.isGameOver);
+        this.uiRenderer.drawShopUI(scrWidth, scrHeight, view.hud.isPaused && !view.hud.isGameOver);
 
-        // СБОРКА ИСПРАВЛЕНА: Прокидываем размеры и состояние в правый Sidebar телеметрии!
-        this.uiRenderer.drawRightTelemetrySidebar(scrWidth, scrHeight, state);
+        // Прокидываем размеры и модель вида в правый Sidebar телеметрии
+        this.uiRenderer.drawRightTelemetrySidebar(scrWidth, scrHeight, view);
 
         if (selectedEntity) {
             this.uiRenderer.drawSelectedNameUI(scrWidth, selectedEntity.name);
         }
 
-        this.uiRenderer.drawScoreUI(state.score);
+        this.uiRenderer.drawScoreUI(view.hud.score);
 
-        if (state.isWaveDebugMode) {
+        if (view.hud.isWaveDebug) {
             this.ctx.fillStyle = '#f2c744';
             this.ctx.font = 'bold 12px monospace';
             this.ctx.textAlign = 'left';
@@ -259,11 +259,11 @@ export class CanvasRenderer {
         }
 
         // Отреставрированный баннер паузы по центру сверху
-        if (state.isPaused && !state.isGameOver) {
+        if (view.hud.isPaused && !view.hud.isGameOver) {
             this.uiRenderer.drawPauseOverlay(scrWidth, scrHeight);
         }
 
-        if (state.isGameOver) {
+        if (view.hud.isGameOver) {
             this.uiRenderer.drawGameOverOverlay(scrWidth, scrHeight, 'Критический сбой инфраструктуры.');
         }
     }

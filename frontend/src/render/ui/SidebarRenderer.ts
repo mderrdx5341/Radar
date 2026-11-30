@@ -1,34 +1,38 @@
 /**
  * Боковая панель телеметрии — левая панель с информацией о состоянии игры.
+ * Работает только с моделью вида (RenderView) — о сервисах не знает.
  * @module SidebarRenderer
  */
+import type { RenderView } from '../RenderView';
+import { PowerNode, RepairBay, AmmoDepot } from '../../buildings';
+
 
 /**
  * Боковая панель — левая панель телеметрии.
  */
 export class SidebarRenderer {
-    /** Контекст Canvas 2D. */
+/** Контекст Canvas 2D. */
     private ctx: CanvasRenderingContext2D;
 
-    /**
-     * Создаёт SidebarRenderer.
-     * @param ctx - контекст Canvas 2D.
-     */
+/**
+ * Создаёт SidebarRenderer.
+ * @param ctx - контекст Canvas 2D.
+ */
     constructor(ctx: CanvasRenderingContext2D) {
         this.ctx = ctx;
     }
 
-    /**
-     * Отрисовка боковой панели телеметрии.
-     * @param scrWidth - ширина экрана.
-     * @param scrHeight - высота экрана.
-     * @param state - GameState.
-     */
-    public draw(scrWidth: number, scrHeight: number, state: any): void {
+/**
+ * Отрисовка боковой панели телеметрии.
+ * @param scrWidth - ширина экрана.
+ * @param scrHeight - высота экрана.
+ * @param view - модель вида (RenderView), собранная в main.ts.
+ */
+    public draw(scrWidth: number, scrHeight: number, view: RenderView): void {
         this.ctx.save();
 
         const sidebarWidth = 200;
-        const sidebarX = 0; // ИСПРАВЛЕНО: Сайдбар теперь намертво прижат к ЛЕВОМУ краю!
+        const sidebarX = 0; // Сайдбар намертво прижат к ЛЕВОМУ краю
         const sidebarHeight = scrHeight - 60;
 
         // 1. Отрисовка подложки сайдбара
@@ -56,42 +60,39 @@ export class SidebarRenderer {
         this.ctx.lineTo(sidebarWidth - 5, 30);
         this.ctx.stroke();
 
-        // 2. Безопасный сбор данных
-        const player = state?.player;
-        if (!player) {
-            this.ctx.restore();
-            return;
-        }
+        // 2. Сбор данных из модели вида
+        const radars = view.radars;
+        const turrets = view.turrets;
+        const playerBuildings = view.buildings;
 
-        const totalRadars = player.radars?.length || 0;
-        const totalTurrets = player.turrets?.length || 0;
-        const playerBuildings = player.buildings || [];
+        const powerNodes = playerBuildings.filter((b): b is PowerNode => b instanceof PowerNode);
+        const repairBays = playerBuildings.filter((b): b is RepairBay => b instanceof RepairBay);
+        const ammoDepots = playerBuildings.filter((b): b is AmmoDepot => b instanceof AmmoDepot);
 
-        const powerNodes = playerBuildings.filter((b: any) => b && b.type === 'POWER');
-        const repairBays = playerBuildings.filter((b: any) => b && b.type === 'REPAIR');
-        const ammoDepots = playerBuildings.filter((b: any) => b && b.type === 'AMMO_DEPOT');
+        const totalRadars = radars.length;
+        const totalTurrets = turrets.length;
 
-        const unpoweredRadars = player.radars?.filter((r: any) => r && !r.isPowered).length || 0;
-        const networkPenalty = player.radars?.some((r: any) => r && r.isPowered && (r.detectionRadius || 0) < 180) || false;
-        const starvedTurrets = player.turrets?.filter((t: any) => t && !t.isSupplied && (t.currentAmmo || 0) <= 0).length || 0;
-        const ammoPenalty = player.turrets?.some((t: any) => t && t.hasPenalty) || false;
+        const unpoweredRadars = radars.filter((r) => !r.isPowered).length;
+        const networkPenalty = radars.some((r) => r.isPowered && (r.detectionRadius || 0) < 180);
+        const starvedTurrets = turrets.filter((t) => !t.isSupplied && (t.currentAmmo || 0) <= 0).length;
+        const ammoPenalty = turrets.some((t) => t.hasPenalty);
 
         let sRadars = 0; let mRadars = 0;
-        powerNodes.forEach((p: any) => { 
-            sRadars += p.connectedRadarsCount || p.connectedRadarCount || 0; 
-            mRadars += p.maxSafeLoad || 3; 
+        powerNodes.forEach((p) => {
+            sRadars += p.connectedRadarsCount;
+            mRadars += p.maxSafeLoad || 3;
         });
 
         let sTurrets = 0; let mTurrets = 0;
-        ammoDepots.forEach((a: any) => { 
-            sTurrets += a.connectedTurretsCount || a.connectedTurretCount || 0; 
-            mTurrets += a.maxSafeLoad || 3; 
+        ammoDepots.forEach((a) => {
+            sTurrets += a.connectedTurretsCount;
+            mTurrets += a.maxSafeLoad || 3;
         });
 
         let sRepair = 0; let mRepair = 0;
-        repairBays.forEach((r: any) => { 
-            sRepair += r.connectedBuildingsCount || r.connectedBuildingCount || 0; 
-            mRepair += r.maxSafeLoad || 3; 
+        repairBays.forEach((r) => {
+            sRepair += r.connectedBuildingsCount;
+            mRepair += r.maxSafeLoad || 3;
         });
 
         let startY = 45;
