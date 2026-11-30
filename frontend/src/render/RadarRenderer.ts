@@ -5,7 +5,7 @@
  *
  * @module RadarRenderer
  */
-import { SimpleRadar } from '../units/SimpleRadar';
+import { Radar } from '../units/Radar';
 import { DrawingUtils } from './DrawingUtils';
 
 /**
@@ -27,10 +27,10 @@ export class RadarRenderer {
      * - СЛАБЫЙ ТОК — перегрузка сети (detectionRadius < 180)
      * - СЕТЬ: ОК — работает на 100% мощности
      *
-     * @param radar - объект РЛС (SimpleRadar)
+     * @param radar - объект РЛС (Radar)
      * @param selectedEntity - текущая выбранная сущность (для подсветки рамки)
      */
-    public draw(radar: SimpleRadar, selectedEntity: any): void {
+    public draw(radar: Radar, selectedEntity: any): void {
         this.ctx.save();
 
         // =============================================================

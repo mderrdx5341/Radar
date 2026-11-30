@@ -1,2 +1,2 @@
-export * from './SimpleRadar';
+export * from './Radar';
 export * from './SimpleTurret';

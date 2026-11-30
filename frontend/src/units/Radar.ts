@@ -1,7 +1,7 @@
 /**
  * РЛС (радиолокационная станция) Player.
  * Обнаруживает БПЛА в секторе и подсвечивает их для ПВО.
- * @module SimpleRadar
+ * @module Radar
  */
 import { SimpleInvader } from '../enemy/drones/SimpleInvader';
 
@@ -9,7 +9,7 @@ import { SimpleInvader } from '../enemy/drones/SimpleInvader';
  * РЛС — станция обнаружения БПЛА.
  * Сканирует в секторе 90°, обнаруженных БПЛА подсвечивает для всех ПВО.
  */
-export class SimpleRadar {
+export class Radar {
     /** Координата X. */
     public x: number;
     /** Координата Y. */

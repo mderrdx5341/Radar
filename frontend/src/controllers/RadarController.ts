@@ -1,5 +1,5 @@
 import { EntityController } from './EntityController';
-import { SimpleRadar } from '../units/SimpleRadar';
+import { Radar } from '../units/Radar';
 
 /**
  * Контроллер радарной станции (РЛС).
@@ -7,13 +7,13 @@ import { SimpleRadar } from '../units/SimpleRadar';
  */
 export class RadarController extends EntityController {
     /** Ссылка на управляемую радарную станцию */
-    protected entity: SimpleRadar;
+    protected entity: Radar;
 
     /**
      * Создаёт контроллер для указанной РЛС.
      * @param radar - радарная станция для управления
      */
-    constructor(radar: SimpleRadar) {
+    constructor(radar: Radar) {
         super(radar);
         this.entity = radar;
     }

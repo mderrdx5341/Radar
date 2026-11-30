@@ -2,7 +2,7 @@
  * Управление базой игрока: здания, РЛС, турели, размещение, энергосеть, снабжение, ремонт.
  * @module Player
  */
-import { SimpleRadar, SimpleTurret } from '../units';
+import { Radar, SimpleTurret } from '../units';
 import { SimpleInvader } from '../enemy/drones';
 import { Building, PowerNode, RepairBay, AmmoDepot } from '../buildings';
 import { PlacementManager } from './PlacementManager';
@@ -14,7 +14,7 @@ export class Player {
     /** Золото (не используется в песочнице). */
     public gold: number = 400;
     /** Станции РЛС (обнаружение БПЛА). */
-    public radars: Array<SimpleRadar> = new Array<SimpleRadar>();
+    public radars: Array<Radar> = new Array<Radar>();
     /** Турели ПВО (обстрел БПЛА). */
     public turrets: Array<SimpleTurret> = new Array<SimpleTurret>();
     /** Здания инфраструктуры (PowerNode, RepairBay, AmmoDepot). */
@@ -33,7 +33,7 @@ export class Player {
      */
     public initStartingUnits(): void {
         this.gold = 400;
-        this.radars = new Array<SimpleRadar>();
+        this.radars = new Array<Radar>();
         this.turrets = new Array<SimpleTurret>();
         this.buildings = new Array<Building>();
 /*
@@ -41,7 +41,7 @@ export class Player {
         this.buildings.push(new RepairBay(800, 1120, 'Ремонтный блок 🛠️'));
         this.buildings.push(new AmmoDepot(1200, 1120, 'Склад боеприпасов 📦'));
 
-        this.radars.push(new SimpleRadar(800, 1000, 'РЛС-1'));
+        this.radars.push(new Radar(800, 1000, 'РЛС-1'));
         this.turrets.push(new SimpleTurret(800, 1080, 'ПВО-1'));
         */
     }
@@ -112,7 +112,7 @@ export class Player {
         const type = this.placement.currentBuildType;
         
         if (type === 'RADAR') {
-            this.radars.push(new SimpleRadar(worldX, worldY, `РЛС-${this.radars.length + 1}`));
+            this.radars.push(new Radar(worldX, worldY, `РЛС-${this.radars.length + 1}`));
         } else if (type === 'TURRET') {
             this.turrets.push(new SimpleTurret(worldX, worldY, `ПВО-${this.turrets.length + 1}`));
         } else if (type === 'POWER') {

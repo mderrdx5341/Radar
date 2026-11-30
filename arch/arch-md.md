@@ -18,7 +18,7 @@ classDiagram
             +onDeselect() void
         }
         class RadarController {
-            +SimpleRadar entity
+            +Radar entity
             +handleRightClick(worldX, worldY) void
             +handleMouseMove(worldX, worldY, isMouseDown) void
             +onDeselect() void
@@ -46,7 +46,7 @@ classDiagram
             +updateVisibility(deltaTime) void
             +moveDown() void
         }
-        class SimpleRadar {
+        class Radar {
             +number x, y
             +string name
             +number visionRadius = 180
@@ -240,7 +240,7 @@ classDiagram
         }
         class Player {
             +number gold
-            +SimpleRadar[] radars
+            +Radar[] radars
             +SimpleTurret[] turrets
             +Building[] buildings
             +PlacementManager placement
@@ -312,7 +312,7 @@ classDiagram
     GameState --> EnemySwarm : creates + updates
     GameState --> InterfaceService : creates + delegates
     GameState --> CollisionManager : passes to update()
-    Player --> SimpleRadar : manages array + scans
+    Player --> Radar : manages array + scans
     Player --> SimpleTurret : manages array + supplies
     Player --> Building : manages array + powers
     Player --> PlacementManager : delegates tryPlaceBuilding()
@@ -351,7 +351,7 @@ classDiagram
     BuildingRenderer --> DrawingUtils : uses drawHealthBar, drawDestroyedBuilding, drawOctagonBuilding
 
     %% ENTITY DEPENDENCIES
-    SimpleRadar --> SimpleInvader : scans for visibility
+    Radar --> SimpleInvader : scans for visibility
     SimpleTurret --> SimpleInvader : attacks + tracks
     SimpleInvader --> SimpleTurret : stores in attackers[]
     SpawnNode --> TangentPathfinder : uses for pathfinding
