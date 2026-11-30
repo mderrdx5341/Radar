@@ -31,6 +31,8 @@ export class GameState {
     public isDebugMode: boolean = false;
     /** Покадровая отладка: визуализация A*. */
     public isWaveDebugMode: boolean = false;
+    /** Менеджер столкновений и взрывных волн. */
+    public collisionManager: CollisionManager;
 
     constructor() {
         this.player = new Player();
@@ -81,6 +83,10 @@ export class GameState {
         this.interfaceService.update(input, worldMouse);
 
         if (this.isPaused || this.isGameOver) return;
+
+        // Обновляем анимацию расходящихся колец взрыва
+        this.collisionManager = collisionManager;
+        this.collisionManager.updateExplosions(deltaTime);
 /*
         const powerNodes = this.player.buildings.filter(b => b.type === 'POWER');
         if (powerNodes.every(b => b.isDestroyed) || this.player.buildings.every(b => b.isDestroyed)) {

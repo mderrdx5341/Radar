@@ -192,6 +192,39 @@ export class CanvasRenderer {
         // 6. Отрисовка роя БПЛА камикадзе
         this.invaderRenderer.drawAll(state.enemySwarm.invaders);
 
+        // 6.1. Отрисовка расходящихся колец ударной волны взрыва (AoE 40px)
+        const explosions = state.collisionManager?.activeExplosions;
+        if (explosions && explosions.length > 0) {
+            this.ctx.save();
+            this.ctx.setLineDash([]);
+
+            for (let i = 0; i < explosions.length; i++) {
+                const exp = explosions[i];
+                const alpha = Math.max(0, exp.lifeTimer / exp.maxLife);
+                if (alpha <= 0 || exp.currentRadius <= 0) continue;
+
+                // Внешнее кольцо ударной волны (граница поражения 40px)
+                this.ctx.beginPath();
+                this.ctx.arc(exp.x, exp.y, exp.currentRadius, 0, Math.PI * 2);
+                this.ctx.fillStyle = `rgba(240, 80, 50, ${alpha * 0.16})`;
+                this.ctx.fill();
+                this.ctx.strokeStyle = `rgba(227, 142, 68, ${alpha * 0.85})`;
+                this.ctx.lineWidth = 2;
+                this.ctx.stroke();
+
+                // Внутреннее вторичное кольцо
+                if (exp.currentRadius > 8) {
+                    this.ctx.beginPath();
+                    this.ctx.arc(exp.x, exp.y, exp.currentRadius * 0.6, 0, Math.PI * 2);
+                    this.ctx.strokeStyle = `rgba(255, 180, 100, ${alpha * 0.5})`;
+                    this.ctx.lineWidth = 1;
+                    this.ctx.stroke();
+                }
+            }
+
+            this.ctx.restore();
+        }
+
         // 7. Отрисовка призрака чертежа за курсором мыши
         if (state.player.placement.currentBuildType && !state.isGameOver) {
             this.uiRenderer.drawGhostBuilding(

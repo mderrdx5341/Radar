@@ -85,15 +85,12 @@ export class EnemySwarm {
         let downedInvadersCount = 0;
         const hazards = this.routeManager.getDiscoveredHazards();
 
-        // СИТУАЦИЯ 2: РЕАКЦИЯ НА УНИЧТОЖЕНИЕ ЗДАНИЙ (Тактическое перенацеливание волны)
-        // ИСПРАВЛЕНО: Теперь точка взлёта проверяет, ОСТАЛОСЬ ЛИ здание в живых в общем массиве playerBuildings!
-        // Если здания физически больше нет в списке — принудительно перенаправляем рой на живой объект!
+        // СИТУАЦИЯ 2: РЕАКЦИЯ НА ПОЯВЛЕНИЕ / УНИЧТОЖЕНИЕ ЗДАНИЙ (Тактическое перенацеливание волны)
+        // Временно подхватываем построенные игроком здания для проверки AoE-взрывов
         this.spawnNodes.forEach(node => {
-            if (node.currentTargetBuilding) {
-                const isStillAlive = playerBuildings.includes(node.currentTargetBuilding);
-                if (!isStillAlive) {
+            const hasLivingTarget = node.currentTargetBuilding && playerBuildings.includes(node.currentTargetBuilding);
+            if (!hasLivingTarget && playerBuildings.length > 0 && !node.isSearching) {
                     node.triggerRecalculate(hazards, playerBuildings);
-                }
             }
         });
 
