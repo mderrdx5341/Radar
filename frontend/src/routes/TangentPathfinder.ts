@@ -3,7 +3,8 @@
  * Используется EnemySwarm для построения маршрутов БПЛА.
  * @module TangentPathfinder
  */
-import { DiscoveredHazard, Waypoint } from '../entities/RouteManager';
+import { DiscoveredHazard} from './DiscoveredHazard';
+import { Waypoint } from './Waypoint';
 
 /** Внутренний узел A* pathfinder. */
 interface PathfinderNode {

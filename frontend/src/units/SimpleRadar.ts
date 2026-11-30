@@ -3,7 +3,7 @@
  * Обнаруживает БПЛА в секторе и подсвечивает их для ПВО.
  * @module SimpleRadar
  */
-import { SimpleInvader } from './SimpleInvader';
+import { SimpleInvader } from '../drones/SimpleInvader';
 
 /**
  * РЛС — станция обнаружения БПЛА.

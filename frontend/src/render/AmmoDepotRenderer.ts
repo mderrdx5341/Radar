@@ -2,7 +2,7 @@
  * Рендерер склада боекомплекта — отрисовка AmmoDepot.
  * @module AmmoDepotRenderer
  */
-import { AmmoDepot } from '../entities/buildings/AmmoDepot';
+import { AmmoDepot } from '../buildings/AmmoDepot';
 
 /**
  * Рендерер склада БК.

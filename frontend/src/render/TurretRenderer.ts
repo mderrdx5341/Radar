@@ -5,7 +5,7 @@
  *
  * @module TurretRenderer
  */
-import { SimpleTurret } from '../entities/SimpleTurret';
+import { SimpleTurret } from '../units/SimpleTurret';
 import { DrawingUtils } from './DrawingUtils';
 
 /**

@@ -1,5 +1,5 @@
 import { EntityController } from './EntityController';
-import { SimpleRadar } from '../entities/SimpleRadar';
+import { SimpleRadar } from '../units/SimpleRadar';
 
 /**
  * Контроллер радарной станции (РЛС).

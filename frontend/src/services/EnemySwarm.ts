@@ -4,9 +4,13 @@
  * БПЛА не видят РЛС/ПВО пока по ним не начнут стрелять.
  * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
  */
-import { SimpleInvader, RouteManager, SpawnNode } from '../entities';
+import { SimpleInvader } from '../drones/SimpleInvader';
+
+import { RouteManager } from '../routes/RouteManager';
+import { SpawnNode } from '../routes/SpawnNode';
+
 import { CollisionManager } from './CollisionManager';
-import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
+import { SimpleBuilding } from '../buildings/SimpleBuilding';
 
 /**
  * Противник — управляет роем БПЛА-камикадзе.

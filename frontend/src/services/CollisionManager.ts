@@ -2,7 +2,9 @@
  * Обнаружение столкновений и детонации БПЛА с зданиями Player.
  * @module CollisionManager
  */
-import { SimpleInvader, SimpleBuilding } from '../entities';
+
+import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { SimpleInvader } from '../drones/SimpleInvader';
 
 /**
  * Данные визуального эффекта ударной волны взрыва (AoE).

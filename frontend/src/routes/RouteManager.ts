@@ -3,20 +3,8 @@
  * Хранит точки спавна и обнаруженные опасности (ПВО).
  * @module RouteManager
  */
-import { SimpleTurret } from './SimpleTurret';
-
-/** Точка маршрута (waypoint). */
-export interface Waypoint {
-    x: number;
-    y: number;
-}
-
-/** Обнаруженная опасность (ПВО) — координаты и радиус. */
-export interface DiscoveredHazard {
-    x: number;
-    y: number;
-    radius: number;
-}
+import { SimpleTurret } from '../units/SimpleTurret';
+import { DiscoveredHazard } from './DiscoveredHazard';
 
 /**
  * Менеджер маршрутов — хранит точки спавна и обнаруженные опасности.

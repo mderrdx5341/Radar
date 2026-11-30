@@ -2,7 +2,7 @@
  * Рендерер ремонтного депо — отрисовка RepairBay.
  * @module RepairBayRenderer
  */
-import { RepairBay } from '../entities/buildings/RepairBay';
+import { RepairBay } from '../buildings/RepairBay';
 
 /**
  * Рендерер ремонтного депо.

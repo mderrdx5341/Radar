@@ -1,5 +1,5 @@
 import { EntityController } from './EntityController';
-import { SimpleTurret } from '../entities/SimpleTurret';
+import { SimpleTurret } from '../units/SimpleTurret';
 
 /**
  * Контроллер батареи ПВО (зенитной турели).

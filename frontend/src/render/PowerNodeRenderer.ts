@@ -2,7 +2,7 @@
  * Рендерер энергоблока — отрисовка PowerNode.
  * @module PowerNodeRenderer
  */
-import { PowerNode } from '../entities/buildings/PowerNode';
+import { PowerNode } from '../buildings/PowerNode';
 
 /**
  * Рендерер энергоблока.

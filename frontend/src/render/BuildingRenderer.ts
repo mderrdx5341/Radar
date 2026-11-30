@@ -5,7 +5,7 @@
  *
  * @module BuildingRenderer
  */
-import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
+import { SimpleBuilding } from '../buildings/SimpleBuilding';
 import { DrawingUtils } from './DrawingUtils';
 
 /**

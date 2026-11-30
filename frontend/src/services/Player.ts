@@ -2,8 +2,10 @@
  * Управление базой игрока: здания, РЛС, турели, размещение, энергосеть, снабжение, ремонт.
  * @module Player
  */
-import { SimpleRadar, SimpleTurret, SimpleBuilding, SimpleInvader, PowerNode, RepairBay, AmmoDepot } from '../entities';
-import { PlacementManager } from '../entities/PlacementManager';
+import { SimpleRadar, SimpleTurret } from '../units';
+import { SimpleInvader } from '../drones';
+import { SimpleBuilding, PowerNode, RepairBay, AmmoDepot } from '../buildings';
+import { PlacementManager } from './PlacementManager';
 
 /**
  * База игрока — управляет зданиями, РЛС, турелями ПВО, энергосетью и логистикой.

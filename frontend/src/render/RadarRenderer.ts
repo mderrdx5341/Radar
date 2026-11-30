@@ -5,7 +5,7 @@
  *
  * @module RadarRenderer
  */
-import { SimpleRadar } from '../entities/SimpleRadar';
+import { SimpleRadar } from '../units/SimpleRadar';
 import { DrawingUtils } from './DrawingUtils';
 
 /**

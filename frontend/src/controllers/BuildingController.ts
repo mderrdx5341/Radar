@@ -1,5 +1,5 @@
 import { EntityController } from './EntityController';
-import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
+import { SimpleBuilding } from '../buildings/SimpleBuilding';
 
 /**
  * Контроллер для зданий инфраструктуры (PowerNode, RepairBay, AmmoDepot, ResourceHarvester).

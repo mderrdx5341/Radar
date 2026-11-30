@@ -4,8 +4,8 @@
  * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
  * @module SimpleInvader
  */
-import { Waypoint } from './RouteManager';
-import { SimpleTurret } from './SimpleTurret';
+import { Waypoint } from '../routes/Waypoint';
+import { SimpleTurret } from '../units/SimpleTurret';
 
 /**
  * Вражеский БПЛА-камикадзе.

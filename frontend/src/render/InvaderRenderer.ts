@@ -5,7 +5,7 @@
  *
  * @module InvaderRenderer
  */
-import { SimpleInvader } from '../entities/SimpleInvader';
+import { SimpleInvader } from '../drones/SimpleInvader';
 import { DrawingUtils } from './DrawingUtils';
 
 /**

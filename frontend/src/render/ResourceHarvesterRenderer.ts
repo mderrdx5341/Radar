@@ -2,7 +2,7 @@
  * Рендерер ресурс-шахты — отрисовка ResourceHarvester.
  * @module ResourceHarvesterRenderer
  */
-import { SimpleBuilding } from '../entities/buildings/SimpleBuilding';
+import { SimpleBuilding } from '../buildings/SimpleBuilding';
 
 /**
  * Рендерер ресурс-шахты.

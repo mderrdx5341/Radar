@@ -3,9 +3,10 @@
  * Содержит личный A* pathfinder для построения маршрутов.
  * @module SpawnNode
  */
-import { Waypoint, DiscoveredHazard } from './RouteManager';
-import { SimpleBuilding } from './buildings/SimpleBuilding';
-import { TangentPathfinder } from '../services/TangentPathfinder';
+import { Waypoint} from './Waypoint';
+import { DiscoveredHazard } from './DiscoveredHazard';
+import { SimpleBuilding } from '../buildings/SimpleBuilding';
+import { TangentPathfinder } from './TangentPathfinder';
 
 /**
  * Точка спавна — бункер, из которого появляются БПЛА.
