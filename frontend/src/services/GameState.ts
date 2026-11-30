@@ -7,7 +7,7 @@ import { Player } from './Player';
 import { Swarm } from '../enemy/Swarm';
 import { InterfaceService } from './InterfaceService';
 import { InputManager } from './InputManager';
-import { CollisionManager } from './CollisionManager';
+import { ExplosionManager } from './ExplosionManager';
 
 /**
  * Глобальное состояние игры.
@@ -32,7 +32,7 @@ export class GameState {
     /** Покадровая отладка: визуализация A*. */
     public isWaveDebugMode: boolean = false;
     /** Менеджер столкновений и взрывных волн. */
-    public collisionManager: CollisionManager;
+    public explosionManager: ExplosionManager;
 
     constructor() {
         this.player = new Player();
@@ -40,6 +40,7 @@ export class GameState {
         this.swarm = new Swarm();
         this.interfaceService = new InterfaceService();
         this.initSession();
+        this.explosionManager = new ExplosionManager();
     }
 
     /**
@@ -72,36 +73,50 @@ export class GameState {
         this.isWaveDebugMode = !this.isWaveDebugMode;
     }
 
-    /**
-     * Основной игровой цикл: обновление UI, игрока и роя.
-     * @param deltaTime - время с последнего кадра.
-     * @param input - менеджер ввода.
-     * @param collisionManager - менеджер столкновений.
-     * @param worldMouse - координаты мыши в мире.
-     */
-    public update(deltaTime: number, input: InputManager, collisionManager: CollisionManager, worldMouse: { x: number, y: number }): void {
+/**
+ * Основной игровой цикл: обновление UI, игрока и роя.
+ * @param deltaTime - время с последнего кадра.
+ * @param input - менеджер ввода.
+ * @param worldMouse - координаты мыши в мире.
+ */
+    public update(deltaTime: number, input: InputManager, worldMouse: { x: number, y: number }): void {
         this.interfaceService.update(input, worldMouse);
 
         if (this.isPaused || this.isGameOver) return;
 
         // Обновляем анимацию расходящихся колец взрыва
-        this.collisionManager = collisionManager;
-        this.collisionManager.updateExplosions(deltaTime);
-/*
-        const powerNodes = this.player.buildings.filter(b => b.type === 'POWER');
-        if (powerNodes.every(b => b.isDestroyed) || this.player.buildings.every(b => b.isDestroyed)) {
-            this.isGameOver = true;
-            return;
-        }
-*/
+        this.explosionManager.updateExplosions(deltaTime);
+        /*
+                const powerNodes = this.player.buildings.filter(b => b.type === 'POWER');
+                if (powerNodes.every(b => b.isDestroyed) || this.player.buildings.every(b => b.isDestroyed)) {
+                    this.isGameOver = true;
+                    return;
+                }
+        */
         // Очищаем список целей перед кадром
         this.player.clearActiveTargets();
 
         // Игрок сканирует рой
         this.player.update(deltaTime, this.swarm.invaders);
 
-        // Рой двигается и атакует бункеры
-         const downedCount = this.swarm.update(deltaTime, collisionManager, this.player.buildings);
+        // Рой двигается и фиксирует точки подлёта
+        const downedCount = this.swarm.update(deltaTime, this.player.buildings);
+
+        // Прибывшие камикадзе обрабатывает менеджер взрывов
+        const destroyedBuildings = this.explosionManager.processExplosions(
+        this.swarm.takePendingExplosions(),
+        this.player.buildings
+        );
+
+        // Удаление разрушенных зданий — обязанность оркестратора, не врага
+        for (const b of destroyedBuildings) {
+            const idx = this.player.buildings.indexOf(b);
+            if (idx !== -1) {
+                console.log(`[GameState]: Здание ${b.name} уничтожено. Удаляем из памяти базы.`);
+                this.player.buildings.splice(idx, 1);
+            }
+        }
+
         this.score += downedCount;
     }
 }

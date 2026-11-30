@@ -1,5 +1,5 @@
 import { CanvasRenderer } from '@/render/CanvasRenderer';
-import { InputManager, CameraSystem, CollisionManager, GameState } from '@/services';
+import { InputManager, CameraSystem, GameState } from '@/services';
 import { PowerNode, RepairBay, AmmoDepot } from '@/buildings';
 import { Radar, Turret } from '@/units';
 import type { RenderView, SelectedEntity } from '@/render/RenderView';
@@ -22,7 +22,7 @@ function buildRenderView(): RenderView {
         ghostType: state.player.placement.currentBuildType ?? null,
         ghostX: state.interfaceService.worldMouse.x,
         ghostY: state.interfaceService.worldMouse.y,
-        explosions: state.collisionManager?.activeExplosions ?? [],
+        explosions: state.explosionManager?.activeExplosions ?? [],
         debug: {
             hazards: state.swarm.routeManager.getDiscoveredHazards(),
             spawnNodes: state.swarm.spawnNodes,
@@ -42,7 +42,6 @@ const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
 const renderer = new CanvasRenderer('gameCanvas');
 
 const input = new InputManager(canvas);
-const collisionManager = new CollisionManager();
 
 const WORLD_WIDTH = 1600;
 const WORLD_HEIGHT = 1200;
@@ -99,7 +98,7 @@ function gameTick(timestamp: number) {
     const worldMouse = camera.screenToWorld(mousePos.x, mousePos.y);
 
     state.interfaceService.update(input, worldMouse);
-    state.update(deltaTime, input, collisionManager, worldMouse);
+    state.update(deltaTime, input, worldMouse);
 
     renderer.render(buildRenderView());
 

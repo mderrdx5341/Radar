@@ -3,7 +3,7 @@
  * @module CollisionManager
  */
 
-import { IAttackable } from '../combat';
+import { IAttackable, IExplosionSite } from '../combat';
 import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 
 /**
@@ -28,7 +28,7 @@ export interface VisualExplosion {
  * Менеджер столкновений — проверяет достижение БПЛА-камикадзе конечной точки,
  * наносит AoE-урон зданиям в радиусе 40px и управляет визуальными кольцами взрыва.
  */
-export class CollisionManager {
+export class ExplosionManager {
 /** Активные визуальные эффекты ударных волн на карте. */
     public activeExplosions: Array<VisualExplosion> = [];
 
@@ -94,5 +94,48 @@ export class CollisionManager {
                 exp.currentRadius = exp.maxRadius * Math.max(0, Math.min(1, progress));
             }
         }
+    }
+
+/**
+ * Обрабатывает прибывших камикадзе: AoE-урон по зданиям и ударные волны.
+ * @param sites - точки подлёта дронов за текущий кадр.
+ * @param buildings - здания игрока.
+ * @returns список зданий, чьё HP упало до нуля в этом кадре (для удаления оркестратором).
+ */
+    public processExplosions<T extends IAttackable>(sites: Array<IExplosionSite>, buildings: Array<T>): Array<T> {
+        const destroyed: Array<T> = [];
+        const explosionRadius = 40;
+
+        for (const site of sites) {
+            // Наносим AoE-урон 30 HP всем живым зданиям инфраструктуры в радиусе 40px
+            for (const building of buildings) {
+                if (building.isDestroyed) continue;
+
+                const dx = building.x - site.x;
+                const dy = building.y - site.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist <= explosionRadius) {
+                    building.hp = Math.max(0, building.hp - 30);
+                    console.log(`[ExplosionManager]: ВЗРЫВ КАМИКАДЗЕ (AoE 40px)! Объект ${building.name} атакован. Осталось HP: ${building.hp}`);
+                }
+            }
+
+            // Регистрируем визуальную ударную волну
+            this.activeExplosions.push({
+                x: site.x,
+                y: site.y,
+                currentRadius: 0,
+                maxRadius: explosionRadius,
+                lifeTimer: 350,
+                maxLife: 350
+            });
+        }
+
+        for (const building of buildings) {
+            if (building.hp <= 0) destroyed.push(building);
+        }
+
+        return destroyed;
     }
 }

@@ -8,9 +8,8 @@ import { KamikazeDrone } from './drones/KamikazeDrone';
 
 import { RouteManager } from './routes/RouteManager';
 import { SpawnNode } from './routes/SpawnNode';
+import { IAttackable, IExplosionSite } from '../combat';
 
-import { CollisionManager } from '../services/CollisionManager';
-import { IAttackable } from '../combat';
 
 /**
  * Противник — управляет роем БПЛА-камикадзе.
@@ -23,6 +22,9 @@ export class Swarm {
     public routeManager: RouteManager;
     /** Точки спавна (бункеры). */
     public spawnNodes: Array<SpawnNode> = new Array<SpawnNode>();
+
+    /** Точки подлёта камикадзе за последний кадр — забирает оркестратор. */
+    private pendingExplosions: Array<IExplosionSite> = [];
 
     constructor() {
         this.routeManager = new RouteManager();
@@ -46,6 +48,16 @@ export class Swarm {
             invader.spawnPointX = node.x; 
             this.invaders.push(invader);
         });
+    }
+
+    /**
+    * Отдаёт и очищает накопленные точки подлёта.
+    * @returns точки взрыва за последний кадр.
+    */
+    public takePendingExplosions(): Array<IExplosionSite> {
+        const sites = this.pendingExplosions;
+        this.pendingExplosions = [];
+        return sites;
     }
 
     /**
@@ -85,7 +97,7 @@ export class Swarm {
      * @param playerBuildings - здания Player.
      * @returns количество уничтоженных БПЛА.
      */
-        public update(deltaTime: number, collisionManager: CollisionManager, playerBuildings: Array<IAttackable>): number {
+        public update(deltaTime: number, playerBuildings: Array<IAttackable>): number {
         let downedInvadersCount = 0;
         const hazards = this.routeManager.getDiscoveredHazards();
 
@@ -109,48 +121,33 @@ export class Swarm {
         for (let i = 0; i < this.invaders.length; i++) {
             const invader = this.invaders[i];
             invader.updateVisibility(deltaTime);
-            
-            let shouldRespawn = collisionManager.checkSuicideStrikes(invader, playerBuildings);
 
-            // =========================================================================
-            // ЖЁСТКИЙ АРХИТЕКТУРНЫЙ ФИКС: УДАЛЕНИЕ РАЗРУШЕННОГО ЗДАНИЯ ИЗ МАССИВА
-            // =========================================================================
-            if (shouldRespawn) {
-                // Ищем в массиве здание, чьё здоровье упало до 0 после этого удара
-                for (let j = playerBuildings.length - 1; j >= 0; j--) {
-                    const b = playerBuildings[j];
-                    if (b.hp <= 0) {
-                        console.log(`[Swarm]: СТИРАНИЕ ОБЪЕКТА. Здание ${b.name} уничтожено. Удаляем из памяти базы.`);
-                        
-                        // Удаляем разрушенное здание из оригинального массива на месте (через splice)
-                        playerBuildings.splice(j, 1);
-                    }
-                }
-            }
+            // Прибытие в конечную точку — знание маршрута самого дрона, не коллизий
+            const arrived = (invader.waypoints && invader.waypoints.length === 0) || invader.y >= 1200;
 
-            if (!shouldRespawn && (invader.y > 1200 || invader.hp <= 0)) {
-                if (invader.hp <= 0) {
-                    downedInvadersCount++;
-                    
-                    // БПЛА сливает координаты пушки в сеть радиоразведки роя
-                    invader.attackers.forEach(attacker => {
-                        const beforeCount = this.routeManager.getDiscoveredHazards().length;
-                        this.routeManager.reportHazard(attacker);
-                        const afterCount = this.routeManager.getDiscoveredHazards().length;
-                        
-                        // СИТУАЦИЯ 1: ТОЧЕЧНАЯ ЛОКАЛЬНАЯ РЕАКЦИЯ НА ПВО
-                        if (afterCount > beforeCount) {
-                            const parentNodeIdx = this.spawnNodes.findIndex(node => node.x === invader.spawnPointX);
-                            if (parentNodeIdx !== -1) {
-                                this.spawnNodes[parentNodeIdx].triggerRecalculate(hazards, playerBuildings);
-                            }
-                        }
-                    });
-                }
-                shouldRespawn = true;
-            }
+           if (arrived) {
+               // Фиксируем точку взрыва ДО сброса дрона — урон нанесёт ExplosionManager
+               this.pendingExplosions.push({ x: invader.x, y: invader.y });
+           } else if (invader.hp <= 0) {
+               downedInvadersCount++;
 
-            if (shouldRespawn) {
+               // БПЛА сливает координаты пушки в сеть радиоразведки роя
+               invader.attackers.forEach(attacker => {
+                  const beforeCount = this.routeManager.getDiscoveredHazards().length;
+                  this.routeManager.reportHazard(attacker);
+                  const afterCount = this.routeManager.getDiscoveredHazards().length;
+
+                  // СИТУАЦИЯ 1: ТОЧЕЧНАЯ ЛОКАЛЬНАЯ РЕАКЦИЯ НА ПВО
+                  if (afterCount > beforeCount) {
+                      const parentNodeIdx = this.spawnNodes.findIndex(node => node.x === invader.spawnPointX);
+                      if (parentNodeIdx !== -1) {
+                         this.spawnNodes[parentNodeIdx].triggerRecalculate(hazards, playerBuildings);
+                      }
+                  }
+               });
+           }
+
+           if (arrived || invader.hp <= 0) {
                 const parentNodeIdx = this.spawnNodes.findIndex(node => node.x === invader.spawnPointX);
                 const parentNode = this.spawnNodes[parentNodeIdx !== -1 ? parentNodeIdx : 0];
 
@@ -160,13 +157,14 @@ export class Swarm {
                 invader.hp = 100;
                 invader.visibilityTimer = 0;
                 invader.moveAngle = Math.PI / 2;
-                
-                // Дроны берут текущую актуальную версию кэша своей точки взлёта
-                invader.waypoints = parentNode.getPathCopy();
-            } else {
-                invader.moveDown(); 
-            }
+
+                    // Дроны берут текущую актуальную версию кэша своей точки взлёта
+               invader.waypoints = parentNode.getPathCopy();
+           } else {
+               invader.moveDown();
+           }
         }
+
 
         return downedInvadersCount;
     }
