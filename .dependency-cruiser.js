@@ -193,7 +193,42 @@ module.exports = {
           'npm-peer'
         ]
       }
-    }
+    },
+      {
+      name: 'enemy-not-to-services',
+      severity: 'warn',
+      comment: 'Домен enemy не должен знать о services. Управление коллизиями остаётся в GameState — передавать collisionManager в Swarm нельзя (инверсия зависимостей)',
+      from: { path: '^frontend/src/enemy' },
+      to: { path: '^frontend/src/services' }
+    },
+      {
+      name: 'enemy-cross-domain-knowledge',
+      severity: 'warn',
+      comment: 'Код врага знает конкретные классы игрока (Turret, Building). После введения контрактов ITargetable/IAttacker это заменится интерфейсами',
+      from: { path: '^frontend/src/enemy' },
+      to: { path: '^frontend/src/(units|buildings)' }
+    },
+      {
+      name: 'units-cross-domain-knowledge',
+      severity: 'warn',
+      comment: 'Юниты игрока знают конкретные классы врага (KamikazeDrone). После введения контрактов ITargetable/IAttacker это заменится интерфейсами',
+      from: { path: '^frontend/src/units' },
+      to: { path: '^frontend/src/enemy' }
+    },
+      {
+      name: 'render-not-to-services',
+      severity: 'warn',
+      comment: 'Рендеры получают состояние параметрами и не импортируют сервисы напрямую',
+      from: { path: '^frontend/src/render' },
+      to: { path: '^frontend/src/services' }
+    },
+      {
+      name: 'controllers-not-to-render',
+      severity: 'warn',
+      comment: 'Контроллеры обрабатывают ввод и отдают приказы сущностям — они не рисуют и не зависят от render',
+      from: { path: '^frontend/src/controllers' },
+      to: { path: '^frontend/src/render' }
+    },
   ],
   options: {
     // Which modules not to follow further when encountered
