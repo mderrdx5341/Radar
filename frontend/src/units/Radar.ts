@@ -3,7 +3,7 @@
  * Обнаруживает БПЛА в секторе и подсвечивает их для ПВО.
  * @module Radar
  */
-import { SimpleInvader } from '../enemy/drones/SimpleInvader';
+import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 
 /**
  * РЛС — станция обнаружения БПЛА.
@@ -98,7 +98,7 @@ export class Radar {
      * @param allInvaders - все БПЛА.
      * @param player - Player для регистрации целей.
      */
-    public scan(allInvaders: Array<SimpleInvader>, player: any): void {
+    public scan(allInvaders: Array<KamikazeDrone>, player: any): void {
         if (!this.isPowered) return;
         
         for (let i = 0; i < allInvaders.length; i++) {

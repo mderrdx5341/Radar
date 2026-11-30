@@ -1,15 +1,15 @@
 /**
  * Турель ПВО Player.
  * Стреляет по обнаруженным БПЛА, поворачивает ствол со скоростью turretRotationSpeed.
- * @module SimpleTurret
+ * @module Turret
  */
-import { SimpleInvader } from '../enemy/drones/SimpleInvader';
+import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 
 /**
  * Турель ПВО — зенитная установка для обстрела БПЛА.
  * Поворачивает ствол, стреляет лазером, использует боезапас.
  */
-export class SimpleTurret {
+export class Turret {
     /** Координата X. */
     public x: number;
     /** Координата Y. */
@@ -23,7 +23,7 @@ export class SimpleTurret {
     public readonly visionRadius: number = 45;
 
     /** Текущая цель (БПЛА). */
-    public currentTarget: SimpleInvader | null = null;
+    public currentTarget: KamikazeDrone | null = null;
     /** Текущий угол ствола (в радианах). */
     public currentAngle: number = -Math.PI / 2;
 
@@ -130,7 +130,7 @@ export class SimpleTurret {
  * @param deltaTime - время с последнего кадра.
  * @param hasGlobalRadar - есть ли активная РЛС.
  */
-    public attack(allInvaders: Array<SimpleInvader>, deltaTime: number, hasGlobalRadar: boolean): void {
+    public attack(allInvaders: Array<KamikazeDrone>, deltaTime: number, hasGlobalRadar: boolean): void {
         const currentMaxCapacity = this.hasPenalty ? 5 : this.magazineSize;
         // Дальность предварительного наведения ствола по данным РЛС
         const trackingRange = 220;
@@ -197,7 +197,7 @@ export class SimpleTurret {
 
         // 4. Пересмотр ближайшей цели: пока огонь по текущей не открыт — сравниваем каждый тик
         if (!this.currentTarget || !this.isEngaging) {
-            let bestTarget: SimpleInvader | null = null;
+            let bestTarget: KamikazeDrone | null = null;
             let minDist = Infinity;
 
             for (let i = 0; i < allInvaders.length; i++) {

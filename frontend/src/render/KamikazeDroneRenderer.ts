@@ -3,16 +3,16 @@
  * Отрисовывает тела дронов (красные круги), рамки захвата и HP-бары.
  * Использует pixel snapping для устранения мерцаний при рендеринге.
  *
- * @module InvaderRenderer
+ * @module KamikazeDroneRenderer
  */
-import { SimpleInvader } from '../enemy/drones/SimpleInvader';
+import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 import { DrawingUtils } from './DrawingUtils';
 
 /**
  * Отвечает за визуализацию БПЛА EnemySwarm на Canvas.
  * БПЛА — вражеские юниты, которые летят к зданиям Player.
  */
-export class InvaderRenderer {
+export class KamikazeDroneRenderer {
     private ctx: CanvasRenderingContext2D;
 
     constructor(ctx: CanvasRenderingContext2D) {
@@ -30,7 +30,7 @@ export class InvaderRenderer {
      *
      * @param invaders - массив БПЛА EnemySwarm
      */
-    public drawAll(invaders: Array<SimpleInvader>): void {
+    public drawAll(invaders: Array<KamikazeDrone>): void {
         invaders.forEach(invader => {
             if (invader.hp <= 0 || !invader.isVisible) return;
 

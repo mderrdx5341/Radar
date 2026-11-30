@@ -1,5 +1,5 @@
 import { EntityController } from './EntityController';
-import { SimpleTurret } from '../units/SimpleTurret';
+import { Turret } from '../units/Turret';
 
 /**
  * Контроллер батареи ПВО (зенитной турели).
@@ -7,13 +7,13 @@ import { SimpleTurret } from '../units/SimpleTurret';
  */
 export class TurretController extends EntityController {
     /** Ссылка на управляемую турель ПВО */
-    protected entity: SimpleTurret;
+    protected entity: Turret;
 
     /**
      * Создаёт контроллер для указанной турели ПВО.
      * @param turret - турель ПВО для управления
      */
-    constructor(turret: SimpleTurret) {
+    constructor(turret: Turret) {
         super(turret);
         this.entity = turret;
     }

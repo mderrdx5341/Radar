@@ -1,7 +1,7 @@
 /**
  * Централизованные утилиты для рисования на Canvas 2D.
  * Устраняет дублирование кода между RadarRenderer, TurretRenderer,
- * InvaderRenderer и BuildingRenderer.
+ * KamikazeDroneRenderer и BuildingRenderer.
  *
  * @module DrawingUtils
  */

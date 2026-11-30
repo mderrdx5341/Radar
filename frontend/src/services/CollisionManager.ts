@@ -4,7 +4,7 @@
  */
 
 import { Building } from '../buildings/Building';
-import { SimpleInvader } from '../enemy/drones/SimpleInvader';
+import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 
 /**
  * Данные визуального эффекта ударной волны взрыва (AoE).
@@ -40,7 +40,7 @@ export class CollisionManager {
  * @param buildings - здания Player.
  * @returns true если дрон достиг цели и взорвался.
  */
-    public checkSuicideStrikes(invader: SimpleInvader, buildings: Building[]): boolean {
+    public checkSuicideStrikes(invader: KamikazeDrone, buildings: Building[]): boolean {
         const reachedDestination = (invader.waypoints && invader.waypoints.length === 0) || invader.y >= 1200;
 
         if (!reachedDestination) {

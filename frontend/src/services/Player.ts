@@ -2,8 +2,8 @@
  * Управление базой игрока: здания, РЛС, турели, размещение, энергосеть, снабжение, ремонт.
  * @module Player
  */
-import { Radar, SimpleTurret } from '../units';
-import { SimpleInvader } from '../enemy/drones';
+import { Radar, Turret } from '../units';
+import { KamikazeDrone } from '../enemy/drones';
 import { Building, PowerNode, RepairBay, AmmoDepot } from '../buildings';
 import { PlacementManager } from './PlacementManager';
 
@@ -16,13 +16,13 @@ export class Player {
     /** Станции РЛС (обнаружение БПЛА). */
     public radars: Array<Radar> = new Array<Radar>();
     /** Турели ПВО (обстрел БПЛА). */
-    public turrets: Array<SimpleTurret> = new Array<SimpleTurret>();
+    public turrets: Array<Turret> = new Array<Turret>();
     /** Здания инфраструктуры (PowerNode, RepairBay, AmmoDepot). */
     public buildings: Array<Building> = new Array<Building>();
     /** Менеджер размещения зданий. */
     public placement: PlacementManager = new PlacementManager();
     /** Обнаруженные БПЛА (под прицелом РЛС/ПВО). */
-    public activeTargets: Array<SimpleInvader> = new Array<SimpleInvader>();
+    public activeTargets: Array<KamikazeDrone> = new Array<KamikazeDrone>();
 
     constructor() {
         this.initStartingUnits();
@@ -34,7 +34,7 @@ export class Player {
     public initStartingUnits(): void {
         this.gold = 400;
         this.radars = new Array<Radar>();
-        this.turrets = new Array<SimpleTurret>();
+        this.turrets = new Array<Turret>();
         this.buildings = new Array<Building>();
 /*
         this.buildings.push(new PowerNode(400, 1120, 'Энергоблок ⚡'));
@@ -42,7 +42,7 @@ export class Player {
         this.buildings.push(new AmmoDepot(1200, 1120, 'Склад боеприпасов 📦'));
 
         this.radars.push(new Radar(800, 1000, 'РЛС-1'));
-        this.turrets.push(new SimpleTurret(800, 1080, 'ПВО-1'));
+        this.turrets.push(new Turret(800, 1080, 'ПВО-1'));
         */
     }
 
@@ -55,7 +55,7 @@ export class Player {
      * Регистрация обнаруженного БПЛА.
      * @param invader - обнаруженный БПЛА.
      */
-    public registerDetectedTarget(invader: SimpleInvader): void {
+    public registerDetectedTarget(invader: KamikazeDrone): void {
         if (invader.hp > 0 && !this.activeTargets.includes(invader)) {
             this.activeTargets.push(invader);
         }
@@ -114,7 +114,7 @@ export class Player {
         if (type === 'RADAR') {
             this.radars.push(new Radar(worldX, worldY, `РЛС-${this.radars.length + 1}`));
         } else if (type === 'TURRET') {
-            this.turrets.push(new SimpleTurret(worldX, worldY, `ПВО-${this.turrets.length + 1}`));
+            this.turrets.push(new Turret(worldX, worldY, `ПВО-${this.turrets.length + 1}`));
         } else if (type === 'POWER') {
             this.buildings.push(new PowerNode(worldX, worldY, `Энергоблок-${this.buildings.length + 1}`));
         } else if (type === 'REPAIR') {
@@ -132,7 +132,7 @@ export class Player {
      * @param deltaTime - время с последнего кадра.
      * @param allInvaders - все БПЛА для сканирования РЛС.
      */
-    public update(deltaTime: number, allInvaders: Array<SimpleInvader>): void {
+    public update(deltaTime: number, allInvaders: Array<KamikazeDrone>): void {
         const liveBuildings = this.buildings.filter(b => !b.isDestroyed);
         const powerNodes = liveBuildings.filter(b => b.type === 'POWER') as Array<PowerNode>;
         const repairBays = liveBuildings.filter(b => b.type === 'REPAIR') as Array<RepairBay>;

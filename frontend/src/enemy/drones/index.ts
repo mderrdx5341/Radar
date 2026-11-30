@@ -1,1 +1,1 @@
-export * from './SimpleInvader';
+export * from './KamikazeDrone';

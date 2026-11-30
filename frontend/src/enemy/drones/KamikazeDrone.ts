@@ -2,15 +2,15 @@
  * БПЛА-камикадзе EnemySwarm.
  * Летит к зданиям Player, не видя РЛС/ПВО пока по нему не начнут стрелять.
  * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
- * @module SimpleInvader
+ * @module KamikazeDrone
  */
 import { Waypoint } from '../routes/Waypoint';
-import { SimpleTurret } from '../../units/SimpleTurret';
+import { Turret } from '../../units/Turret';
 
 /**
  * Вражеский БПЛА-камикадзе.
  */
-export class SimpleInvader {
+export class KamikazeDrone {
     /** Координата X. */
     public x: number;
     /** Координата Y. */
@@ -34,7 +34,7 @@ export class SimpleInvader {
     public waypoints: Waypoint[] = [];
 
     /** ПВО, которые стреляли по этому БПЛА (передаются при уничтожении). */
-    public attackers: Array<SimpleTurret> = new Array<SimpleTurret>();
+    public attackers: Array<Turret> = new Array<Turret>();
 
     /**
      * Создаёт БПЛА.

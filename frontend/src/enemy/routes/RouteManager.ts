@@ -3,7 +3,7 @@
  * Хранит точки спавна и обнаруженные опасности (ПВО).
  * @module RouteManager
  */
-import { SimpleTurret } from '../../units/SimpleTurret';
+import { Turret } from '../../units/Turret';
 import { DiscoveredHazard } from './DiscoveredHazard';
 
 /**
@@ -33,7 +33,7 @@ export class RouteManager {
      * Вызывается когда БПЛА уничтожен и передаёт координаты ПВО.
      * @param turret - уничтоженная турель ПВО.
      */
-    public reportHazard(turret: SimpleTurret): void {
+    public reportHazard(turret: Turret): void {
         const snapX = Math.round(turret.x);
         const snapY = Math.round(turret.y);
         

@@ -4,7 +4,7 @@
  * БПЛА не видят РЛС/ПВО пока по ним не начнут стрелять.
  * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
  */
-import { SimpleInvader } from './drones/SimpleInvader';
+import { KamikazeDrone } from './drones/KamikazeDrone';
 
 import { RouteManager } from './routes/RouteManager';
 import { SpawnNode } from './routes/SpawnNode';
@@ -18,7 +18,7 @@ import { Building } from '../buildings/Building';
  */
 export class Swarm {
     /** Активные БПЛА-камикадзе. */
-    public invaders: Array<SimpleInvader> = new Array<SimpleInvader>();
+    public invaders: Array<KamikazeDrone> = new Array<KamikazeDrone>();
     /** Менеджер маршрутизации: точки спавна и обнаруженные опасности. */
     public routeManager: RouteManager;
     /** Точки спавна (бункеры). */
@@ -33,7 +33,7 @@ export class Swarm {
      * Инициализация роя: создаёт точки спавна и стартовых БПЛА.
      */
     public initSwarm(): void {
-        this.invaders = new Array<SimpleInvader>();
+        this.invaders = new Array<KamikazeDrone>();
         this.spawnNodes = new Array<SpawnNode>();
         
         this.routeManager.spawnPoints.forEach((spawnX, index) => {
@@ -42,7 +42,7 @@ export class Swarm {
         });
 
         this.spawnNodes.forEach((node) => {
-            const invader = new SimpleInvader(node.x, Math.floor(Math.random() * -300) - 50);
+            const invader = new KamikazeDrone(node.x, Math.floor(Math.random() * -300) - 50);
             invader.spawnPointX = node.x; 
             this.invaders.push(invader);
         });

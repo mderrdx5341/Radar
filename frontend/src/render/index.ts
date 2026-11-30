@@ -1,7 +1,7 @@
 export * from './CanvasRenderer';
 export * from './RadarRenderer';
 export * from './TurretRenderer';
-export * from './InvaderRenderer';
+export * from './KamikazeDroneRenderer';
 export * from './BuildingRenderer';
 export * from './DrawingUtils';
 

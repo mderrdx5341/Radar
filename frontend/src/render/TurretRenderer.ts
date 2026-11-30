@@ -5,7 +5,7 @@
  *
  * @module TurretRenderer
  */
-import { SimpleTurret } from '../units/SimpleTurret';
+import { Turret } from '../units/Turret';
 import { DrawingUtils } from './DrawingUtils';
 
 /**
@@ -28,10 +28,10 @@ export class TurretRenderer {
      * - RELOAD — дозарядка магазина со склада
      * - N/M — штатный режим (текущий/максимальный боезапас)
      *
-     * @param turret - объект турели (SimpleTurret)
+     * @param turret - объект турели (Turret)
      * @param selectedEntity - текущая выбранная сущность (для подсветки рамки)
      */
-    public draw(turret: SimpleTurret, selectedEntity: any): void {
+    public draw(turret: Turret, selectedEntity: any): void {
         this.ctx.save();
 
         // Честный физический угол приводов ствола из памяти турели

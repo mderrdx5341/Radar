@@ -24,7 +24,7 @@ classDiagram
             +onDeselect() void
         }
         class TurretController {
-            +SimpleTurret entity
+            +Turret entity
             +handleRightClick(worldX, worldY) void
         }
         class BuildingController {
@@ -33,7 +33,7 @@ classDiagram
     }
 
     namespace Entities {
-        class SimpleInvader {
+        class KamikazeDrone {
             +number x, y
             +number radius = 6
             +number hp = 100
@@ -41,7 +41,7 @@ classDiagram
             +number spawnPointX
             +number moveAngle
             +Waypoint[] waypoints
-            +SimpleTurret[] attackers
+            +Turret[] attackers
             +boolean isVisible
             +updateVisibility(deltaTime) void
             +moveDown() void
@@ -60,12 +60,12 @@ classDiagram
             +rotate(deltaTime) void
             +scan(allInvaders, player) void
         }
-        class SimpleTurret {
+        class Turret {
             +number x, y
             +string name
             +number attackRange = 70
             +number visionRadius = 45
-            +SimpleInvader currentTarget
+            +KamikazeDrone currentTarget
             +number currentAngle
             +number targetMoveX, targetMoveY
             +number magazineSize, currentAmmo
@@ -141,7 +141,7 @@ classDiagram
             -UIRenderer uiRenderer
             -RadarRenderer radarRenderer
             -TurretRenderer turretRenderer
-            -InvaderRenderer invaderRenderer
+            -KamikazeDroneRenderer KamikazeDroneRenderer
             -PowerNodeRenderer powerNodeRenderer
             -RepairBayRenderer repairBayRenderer
             -ResourceHarvesterRenderer resourceHarvesterRenderer
@@ -191,7 +191,7 @@ classDiagram
         class TurretRenderer {
             +draw(turret, selectedEntity) void
         }
-        class InvaderRenderer {
+        class KamikazeDroneRenderer {
             +drawAll(invaders) void
         }
         class BuildingRenderer {
@@ -241,10 +241,10 @@ classDiagram
         class Player {
             +number gold
             +Radar[] radars
-            +SimpleTurret[] turrets
+            +Turret[] turrets
             +Building[] buildings
             +PlacementManager placement
-            +SimpleInvader[] activeTargets
+            +KamikazeDrone[] activeTargets
             +initStartingUnits() void
             +clearActiveTargets() void
             +registerDetectedTarget(invader) void
@@ -252,7 +252,7 @@ classDiagram
             +update(deltaTime, allInvaders) void
         }
         class EnemySwarm {
-            +SimpleInvader[] invaders
+            +KamikazeDrone[] invaders
             +RouteManager routeManager
             +SpawnNode[] spawnNodes
             +initSwarm() void
@@ -313,10 +313,10 @@ classDiagram
     GameState --> InterfaceService : creates + delegates
     GameState --> CollisionManager : passes to update()
     Player --> Radar : manages array + scans
-    Player --> SimpleTurret : manages array + supplies
+    Player --> Turret : manages array + supplies
     Player --> Building : manages array + powers
     Player --> PlacementManager : delegates tryPlaceBuilding()
-    EnemySwarm --> SimpleInvader : manages array
+    EnemySwarm --> KamikazeDrone : manages array
     EnemySwarm --> RouteManager : delegates pathfinding
     EnemySwarm --> SpawnNode : manages array
     EnemySwarm --> CollisionManager : passes to update()
@@ -332,7 +332,7 @@ classDiagram
     CanvasRenderer --> UIRenderer : delegates HUD
     CanvasRenderer --> RadarRenderer : delegates draw
     CanvasRenderer --> TurretRenderer : delegates draw
-    CanvasRenderer --> InvaderRenderer : delegates drawAll
+    CanvasRenderer --> KamikazeDroneRenderer : delegates drawAll
     CanvasRenderer --> PowerNodeRenderer : delegates draw
     CanvasRenderer --> RepairBayRenderer : delegates draw
     CanvasRenderer --> AmmoDepotRenderer : delegates draw
@@ -347,18 +347,18 @@ classDiagram
     CanvasRenderer --> InterfaceService : reads selectedEntity
     RadarRenderer --> DrawingUtils : uses drawSelectionFrame
     TurretRenderer --> DrawingUtils : uses drawCone, drawCircleArea, drawBar, drawLaserBeam
-    InvaderRenderer --> DrawingUtils : uses drawInvaderBody, drawCaptureFrame
+    KamikazeDroneRenderer --> DrawingUtils : uses drawInvaderBody, drawCaptureFrame
     BuildingRenderer --> DrawingUtils : uses drawHealthBar, drawDestroyedBuilding, drawOctagonBuilding
 
     %% ENTITY DEPENDENCIES
-    Radar --> SimpleInvader : scans for visibility
-    SimpleTurret --> SimpleInvader : attacks + tracks
-    SimpleInvader --> SimpleTurret : stores in attackers[]
+    Radar --> KamikazeDrone : scans for visibility
+    Turret --> KamikazeDrone : attacks + tracks
+    KamikazeDrone --> Turret : stores in attackers[]
     SpawnNode --> TangentPathfinder : uses for pathfinding
     SpawnNode --> Building : sets currentTargetBuilding
     RouteManager --> DiscoveredHazard : stores hazards
-    RouteManager --> SimpleTurret : reportHazard receives
-    CollisionManager --> SimpleInvader : checks collision
+    RouteManager --> Turret : reportHazard receives
+    CollisionManager --> KamikazeDrone : checks collision
     CollisionManager --> Building : checks collision + damages
 
     %% MAIN ENTRY
@@ -385,7 +385,7 @@ classDiagram
 `EnemySwarm.update()` удаляет здания через `splice()` из массива `playerBuildings`, который одновременно используется `CanvasRenderer` и `Player`. Это вызывает пропущенные или дублированные объекты.
 
 ### 4. **Дублирование рендеринга (частично устранено)**
-Раньше `EntityRenderer` полностью дублировал `RadarRenderer`, `TurretRenderer`, `InvaderRenderer`, `BuildingRenderer`. Теперь объединено через `DrawingUtils`, но проблема `CanvasRenderer` как god object осталась.
+Раньше `EntityRenderer` полностью дублировал `RadarRenderer`, `TurretRenderer`, `KamikazeDroneRenderer`, `BuildingRenderer`. Теперь объединено через `DrawingUtils`, но проблема `CanvasRenderer` как god object осталась.
 
 ### 5. **Отсутствие интерфейсов (any everywhere)**
 `EntityController.entity: any`, `CanvasRenderer` использует `as any` для доступа к полям сущностей. Нет `IRadar`, `ITurret`, `IBuilding` — TypeScript type safety полностью обходится.

@@ -2,7 +2,7 @@
  * Отладочный рендерер: heatmap опасностей, пути БПЛА, визуализация A*.
  * @module DebugRenderer
  */
-import { SimpleInvader } from '../enemy/drones/SimpleInvader';
+import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
 import { SpawnNode } from '../enemy/routes/SpawnNode';
 import { DiscoveredHazard } from '../enemy/routes/DiscoveredHazard';
 import { Waypoint } from '../enemy/routes/Waypoint';
@@ -33,7 +33,7 @@ export class DebugRenderer {
      * @param isDebugMode - режим K (пути БПЛА).
      * @param isWaveDebug - режим L (A*).
      */
-    public draw(invaders: Array<SimpleInvader>, hazards: Array<DiscoveredHazard>, spawnNodes: Array<SpawnNode>, isDebugMode: boolean, isWaveDebug: boolean): void {
+    public draw(invaders: Array<KamikazeDrone>, hazards: Array<DiscoveredHazard>, spawnNodes: Array<SpawnNode>, isDebugMode: boolean, isWaveDebug: boolean): void {
         this.ctx.save();
 
         // 1. ИСПРАВЛЕНО (ТЕПЛОВАЯ КАРТА СТРАХА): Отрисовка градиентной сетки стоимости прохода
