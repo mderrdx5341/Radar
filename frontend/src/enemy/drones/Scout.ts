@@ -27,7 +27,7 @@ export class Scout implements ITargetable {
     public spawnPointX: number = 0;
 
 /** Радиус обзора разведчика */
-    public readonly detectionRadius: number = 80;
+    public readonly detectionRadius: number = 100;
 
 /** ПВО, которые стреляли по разведчику (сливаются при уничтожении). */
     public attackers: Array<IAttacker> = new Array<IAttacker>();

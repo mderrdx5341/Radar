@@ -3,7 +3,7 @@
  * Стреляет по обнаруженным БПЛА, поворачивает ствол со скоростью turretRotationSpeed.
  * @module Turret
  */
-import { ITargetable, IAttacker } from '../combat';
+import { ITargetable, IAttacker, VISIBILITY_TIME } from '../combat';
 
 /**
  * Турель ПВО — зенитная установка для обстрела БПЛА.
@@ -176,13 +176,13 @@ export class Turret implements IAttacker {
             const dist = Math.sqrt(dx * dx + dy * dy);
 
             if (dist <= this.visionRadius) {
-                invader.visibilityTimer = 1000;
+                invader.visibilityTimer = VISIBILITY_TIME;
             } else if (dist <= this.attackRange) {
                 const targetAngle = Math.atan2(dy, dx);
                 let angleDiff = targetAngle - this.currentAngle;
                 angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
                 if (Math.abs(angleDiff) <= 0.3) {
-                    invader.visibilityTimer = 1000;
+                    invader.visibilityTimer = VISIBILITY_TIME;
                 }
             }
         }

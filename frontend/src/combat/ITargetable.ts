@@ -8,6 +8,8 @@ import { IAttacker } from './IAttacker';
 /** Тип цели для логики выбора целей ПВО. */
 export type TargetType = 'DRONE' | 'SCOUT';
 
+export const VISIBILITY_TIME = 200; // ms, 10Timer
+
 /** Обнаруживаемая и поражаемая цель. */
 export interface ITargetable {
     /** Координата X. */

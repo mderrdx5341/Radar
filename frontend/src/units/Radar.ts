@@ -3,7 +3,7 @@
  * Обнаруживает БПЛА в секторе и подсвечивает их для ПВО.
  * @module Radar
  */
-import { ITargetable } from '../combat';
+import { ITargetable , VISIBILITY_TIME } from '../combat';
 
 
 /**
@@ -116,7 +116,7 @@ export class Radar {
                 angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
 
                 if (Math.abs(angleDiff) <= Math.PI / 4) {
-                    invader.visibilityTimer = 1000;
+                    invader.visibilityTimer = VISIBILITY_TIME;
                     if (player && typeof player.registerDetectedTarget === 'function') {
                         player.registerDetectedTarget(invader);
                     }
