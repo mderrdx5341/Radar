@@ -86,12 +86,13 @@ export class Swarm {
         return [...this.invaders, ...this.scouts];
     }
 
-    /**
-     * Такт разведки: движение разведчиков, сканирование зданий,
-     * доклады в разведсеть, обработка сбитых и респавн.
-     * @param deltaTime - время с последнего кадра.
-     * @param buildings - здания Player (сенсорам нужен список для сканирования).
-     */
+/**
+ * Такт разведки: движение разведчиков, сканирование зданий с
+ * накоплением на борту, выгрузка пакетов только у вернувшихся,
+ * зоны потерь от сбитых и респавн.
+ * @param deltaTime - время с последнего кадра.
+ * @param buildings - здания Player (сенсорам нужен список для сканирования).
+ */
     public runRecon(deltaTime: number, buildings: Array<IAttackable>): void {
         const hazards = this.routeManager.getDiscoveredHazards();
 
@@ -102,16 +103,17 @@ export class Swarm {
             const parentNodeIdx = this.spawnNodes.findIndex(node => node.x === scout.spawnPointX);
             const parentNode = this.spawnNodes[parentNodeIdx !== -1 ? parentNodeIdx : 0];
 
-            // Сбитый разведчик: слив координат ПВО, пересчёт обоих маршрутов точки, респавн
+            // Сбитый разведчик: пакет гибнет вместе с ним. Рой получает только
+            // пятно опасности в точке гибели — координат ПВО разведчик не знает.
             if (scout.hp <= 0) {
-                scout.attackers.forEach(attacker => {
-                    const beforeCount = hazards.length;
-                    this.routeManager.reportHazard(attacker);
-                    if (hazards.length > beforeCount) {
-                        parentNode.triggerRecalculate(hazards, this.intelligence.getKnownBuildings());
-                        parentNode.instantPatrolRecalculate(hazards);
-                    }
-                });
+                const zoneAdded = this.routeManager.reportLossZone(scout.x, scout.y);
+
+                if (zoneAdded) {
+                    // Новое/выросшее пятно меняет географию: пересчёт обоих
+                    // маршрутов родной точки — и камикадзе, и патруля разведки
+                    parentNode.triggerRecalculate(hazards, this.intelligence.getKnownBuildings());
+                    parentNode.instantPatrolRecalculate(hazards);
+                }
 
                 scout.attackers = new Array();
                 scout.y = Math.floor(Math.random() * -200) - 40;
@@ -119,31 +121,50 @@ export class Swarm {
                 scout.hp = 60;
                 scout.visibilityTimer = 0;
                 scout.waypoints = parentNode.getPatrolPathCopy();
+                scout.resetSortie();
                 continue;
             }
 
-            // Проход завершён — новый заход сверху по свежему патрульному маршруту
+            // Проход завершён: выгрузка пакета в разведсеть и новый заход.
+            // Покинувший карту (резервный спуск) считается долетевшим —
+            // тоже привозит свои знания.
             if (scout.waypoints.length === 0 || scout.y >= 1200) {
+                scout.markRouteComplete(); // Для резервного спуска; для waypoint-маршрута уже true
+
+                if (scout.hasCollected()) {
+                    this.intelligence.commitScouting(scout.takeCollected());
+                }
+
                 scout.y = Math.floor(Math.random() * -200) - 40;
                 scout.x = scout.spawnPointX;
                 scout.waypoints = parentNode.getPatrolPathCopy();
+                scout.resetSortie();
                 continue;
             }
 
             scout.moveDown();
 
-            // Сканирование окрестности и доклады — без изменений
-            for (const building of buildings) {
-                if (building.isDestroyed) continue;
-                const dx = building.x - scout.x;
-                const dy = building.y - scout.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist <= scout.detectionRadius) {
-                    this.intelligence.reportBuilding(building);
+            // Сканирование окрестности: снимки копятся на борту,
+            // разведсеть дрон в полёте не видит
+            if (!scout.isRouteComplete) {
+                for (const building of buildings) {
+                    if (building.isDestroyed) continue;
+                    const dx = building.x - scout.x;
+                    const dy = building.y - scout.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist <= scout.detectionRadius) {
+                        scout.collectSighting({
+                            x: Math.round(building.x),
+                            y: Math.round(building.y),
+                            name: building.name,
+                        });
+                    }
                 }
             }
         }
     }
+
+
 
 
     /**

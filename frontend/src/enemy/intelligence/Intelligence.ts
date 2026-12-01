@@ -1,11 +1,10 @@
 /**
  * Разведсеть роя — хранилище знаний врага о зданиях Player.
- * Наполняется докладами разведчиков, синхронизируется оркестратором
- * после взрывов. Рой не видит реальный список зданий — только эту сеть.
+ * Наполняется ТОЛЬКО пакетами вернувшихся разведчиков (commitScouting).
+ * Рой не видит реальный список зданий — только эту сеть.
+ * Зоны опасности живут в RouteManager, здесь они не хранятся.
  * @module Intelligence
  */
-
-/** Снимок здания в разведсети. */
 import { DiscoveredBuilding } from './DiscoveredBuilding';
 
 /**
@@ -16,27 +15,28 @@ export class Intelligence {
     private knownBuildings: Array<DiscoveredBuilding> = new Array<DiscoveredBuilding>();
 
 /**
+ * Канал 1: выгрузка пакета вернувшегося разведчика.
+ * @param batch - снимки, собранные на борту за sortie.
+ */
+    public commitScouting(batch: Array<DiscoveredBuilding>): void {
+        batch.forEach(building => {
+            const snapX = Math.round(building.x);
+            const snapY = Math.round(building.y);
+
+            const alreadyKnown = this.knownBuildings.some(b => b.x === snapX && b.y === snapY);
+            if (!alreadyKnown) {
+                this.knownBuildings.push({ x: snapX, y: snapY, name: building.name });
+                console.log(`[Разведсеть]: Пакет разведчика — обнаружено здание «${building.name}» в (${snapX}, ${snapY})`);
+            }
+        });
+    }
+
+/**
  * Возвращает известные здания.
  * @returns массив снимков DiscoveredBuilding.
  */
     public getKnownBuildings(): Array<DiscoveredBuilding> {
         return this.knownBuildings;
-    }
-
-/**
- * Доклад разведчика: здание замечено.
- * Координаты округляются — дедупликация как в reportHazard.
- * @param building - обнаруженное здание (достаточно { x, y, name }).
- */
-    public reportBuilding(building: { x: number; y: number; name: string }): void {
-        const snapX = Math.round(building.x);
-        const snapY = Math.round(building.y);
-
-        const alreadyKnown = this.knownBuildings.some(b => b.x === snapX && b.y === snapY);
-        if (!alreadyKnown) {
-            this.knownBuildings.push({ x: snapX, y: snapY, name: building.name });
-            console.log(`[Разведсеть]: Доклад — обнаружено здание «${building.name}» в (${snapX}, ${snapY})`);
-        }
     }
 
 /**
