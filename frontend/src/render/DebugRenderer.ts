@@ -3,6 +3,7 @@
  * @module DebugRenderer
  */
 import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
+import { Scout } from '../enemy/drones/Scout';
 import { SpawnNode } from '../enemy/routes/SpawnNode';
 import { DiscoveredHazard } from '../enemy/routes/DiscoveredHazard';
 import { Waypoint } from '../enemy/routes/Waypoint';
@@ -32,8 +33,10 @@ export class DebugRenderer {
      * @param spawnNodes - точки спавна.
      * @param isDebugMode - режим K (пути БПЛА).
      * @param isWaveDebug - режим L (A*).
-     */
-    public draw(invaders: Array<KamikazeDrone>, hazards: Array<DiscoveredHazard>, spawnNodes: Array<SpawnNode>, isDebugMode: boolean, isWaveDebug: boolean): void {
+    * @param scouts - массив разведчиков (маршруты розовым).
+    */
+    public draw(invaders: Array<KamikazeDrone>, hazards: Array<DiscoveredHazard>, spawnNodes: Array<SpawnNode>, isDebugMode: boolean, isWaveDebug: boolean, scouts: Array<Scout> = []): void {
+
         this.ctx.save();
 
         // 1. ИСПРАВЛЕНО (ТЕПЛОВАЯ КАРТА СТРАХА): Отрисовка градиентной сетки стоимости прохода
@@ -113,6 +116,19 @@ export class DebugRenderer {
                 this.ctx.beginPath();
                 this.ctx.moveTo(invader.x, invader.y);
                 invader.waypoints.forEach(wp => {
+                    this.ctx.lineTo(wp.x, wp.y);
+                });
+                this.ctx.stroke();
+            });
+            // 3.1. Розовые маршруты разведчиков — визуально отличимы от камикадзе
+            scouts.forEach(scout => {
+                if (scout.hp <= 0 || !scout.waypoints || scout.waypoints.length === 0) return;
+
+                this.ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
+                this.ctx.lineWidth = 1.5;
+                this.ctx.beginPath();
+                this.ctx.moveTo(scout.x, scout.y);
+                scout.waypoints.forEach(wp => {
                     this.ctx.lineTo(wp.x, wp.y);
                 });
                 this.ctx.stroke();

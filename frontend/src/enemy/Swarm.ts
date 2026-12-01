@@ -60,6 +60,12 @@ export class Swarm {
             const scout = new Scout(node.x, Math.floor(Math.random() * -300) - 50);
             this.scouts.push(scout);
         });
+
+        // Стартовые патрульные маршруты разведчиков: на пустой карте — прямые линии вниз
+        this.spawnNodes.forEach(node => {
+            node.instantPatrolRecalculate(this.routeManager.getDiscoveredHazards());
+        });
+
     }
 
     /**
@@ -93,14 +99,17 @@ export class Swarm {
             const scout = this.scouts[i];
             scout.updateVisibility(deltaTime);
 
-            // Сбитый разведчик: сливает координаты ПВО и уходит на респавн
+            const parentNodeIdx = this.spawnNodes.findIndex(node => node.x === scout.spawnPointX);
+            const parentNode = this.spawnNodes[parentNodeIdx !== -1 ? parentNodeIdx : 0];
+
+            // Сбитый разведчик: слив координат ПВО, пересчёт обоих маршрутов точки, респавн
             if (scout.hp <= 0) {
                 scout.attackers.forEach(attacker => {
                     const beforeCount = hazards.length;
                     this.routeManager.reportHazard(attacker);
                     if (hazards.length > beforeCount) {
-                        const idx = this.spawnNodes.findIndex(node => node.x === scout.spawnPointX);
-                        if (idx !== -1) this.spawnNodes[idx].triggerRecalculate(hazards, buildings);
+                        parentNode.triggerRecalculate(hazards, this.intelligence.getKnownBuildings());
+                        parentNode.instantPatrolRecalculate(hazards);
                     }
                 });
 
@@ -109,19 +118,21 @@ export class Swarm {
                 scout.x = scout.spawnPointX;
                 scout.hp = 60;
                 scout.visibilityTimer = 0;
+                scout.waypoints = parentNode.getPatrolPathCopy();
                 continue;
             }
 
-            // Дошёл до низа карты — уходи наверх и заходи на новый проход
-            if (scout.y >= 1200) {
+            // Проход завершён — новый заход сверху по свежему патрульному маршруту
+            if (scout.waypoints.length === 0 || scout.y >= 1200) {
                 scout.y = Math.floor(Math.random() * -200) - 40;
+                scout.x = scout.spawnPointX;
+                scout.waypoints = parentNode.getPatrolPathCopy();
                 continue;
             }
 
             scout.moveDown();
 
-            // Сканирование: докладывает каждое здание в радиусе обзора.
-            // Дедупликация — внутри разведсети, повторы бесплатны.
+            // Сканирование окрестности и доклады — без изменений
             for (const building of buildings) {
                 if (building.isDestroyed) continue;
                 const dx = building.x - scout.x;
@@ -133,6 +144,7 @@ export class Swarm {
             }
         }
     }
+
 
     /**
      * Центральный тактический апдейт роя БПЛА.
@@ -193,6 +205,7 @@ export class Swarm {
                         const idx = this.spawnNodes.findIndex(node => node.x === invader.spawnPointX);
                         if (idx !== -1) {
                             this.spawnNodes[idx].triggerRecalculate(hazards, knownBuildings);
+                            this.spawnNodes[idx].instantPatrolRecalculate(hazards);
                         }
                     }
                 });

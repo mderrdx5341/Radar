@@ -5,6 +5,7 @@
  * При уничтожении передаёт координаты ПВО — зеркально камикадзе.
  * @module Scout
  */
+import { Waypoint } from '../routes/Waypoint';
 import { ITargetable, IAttacker, TargetType } from '../../combat';
 
 /**
@@ -25,11 +26,14 @@ export class Scout implements ITargetable {
 /** Родной тактический коридор (X точки взлёта). */
     public spawnPointX: number = 0;
 
-/** Радиус обзора разведчика (150px). */
-    public readonly detectionRadius: number = 150;
+/** Радиус обзора разведчика */
+    public readonly detectionRadius: number = 80;
 
 /** ПВО, которые стреляли по разведчику (сливаются при уничтожении). */
     public attackers: Array<IAttacker> = new Array<IAttacker>();
+
+/** Индивидуальный путевой лист (маршрут от родной точки взлёта). */
+    public waypoints: Waypoint[] = [];
 
     public readonly targetType: TargetType = 'SCOUT';
     public get isDestroyed(): boolean { return this.hp <= 0; }
@@ -56,9 +60,30 @@ export class Scout implements ITargetable {
     }
 
 /**
- * Патрульный полёт: медленный спуск по своему коридору.
+ * Движение по путевым точкам маршрута. Если маршрута нет —
+ * патрульный спуск строго вниз по своему коридору.
  */
     public moveDown(): void {
-        this.y += 1.2; // Медленнее камикадзе — дольше висит над базой
+        const baseSpeed = 1.2; // Медленнее камикадзе — дольше висит над базой
+
+        if (this.waypoints && this.waypoints.length > 0) {
+            const target = this.waypoints.at(0);
+
+            if (target) {
+                const dx = target.x - this.x;
+                const dy = target.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance <= 6) {
+                    this.waypoints.shift();
+                    return;
+                }
+
+                this.x += (dx / distance) * baseSpeed;
+                this.y += (dy / distance) * baseSpeed;
+            }
+        } else {
+            this.y += baseSpeed;
+        }
     }
 }

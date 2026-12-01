@@ -95,6 +95,8 @@ export class ScoutsRenderer {
     */
     public drawAll(scouts: Array<Scout>, selectedEntity: any): void {
         scouts.forEach((scout) => {
+            if (scout.hp <= 0 || !scout.isVisible) return;
+
             this.draw(scout, selectedEntity);
         });
     }

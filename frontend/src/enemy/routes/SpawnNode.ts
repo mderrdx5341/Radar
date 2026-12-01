@@ -23,7 +23,12 @@ export class SpawnNode {
     private cachedPath: Array<Waypoint> = new Array<Waypoint>();
     /** Личный A* pathfinder. */
     public pathfinder: TangentPathfinder;
-    /** Идёт ли поиск пути. */
+/** Кэш патрульного маршрута разведчика (спуск по коридору до y=1200). */
+    private cachedPatrolPath: Array<Waypoint> = new Array<Waypoint>();
+/** Личный A* для патрульных маршрутов разведчиков. */
+    private patrolPathfinder: TangentPathfinder = new TangentPathfinder();
+
+/** Идёт ли поиск пути. */
     public isSearching: boolean = false;
     /** Текущая цель точки взлёта — снимок из разведсети. */
     public currentTarget: DiscoveredBuilding | null = null;
@@ -109,5 +114,32 @@ export class SpawnNode {
             this.cachedPath = this.pathfinder.compileFinalPath(hazards);
             this.isSearching = false; 
         }
+    }
+
+    /**
+    * Мгновенный пересчёт патрульного маршрута разведчика:
+    * спуск по коридору до нижней границы карты с обходом известных опасностей.
+    * Вызывается при инициализации и при каждом новом докладе об опасности.
+    * @param hazards - обнаруженные опасности.
+    */
+    public instantPatrolRecalculate(hazards: Array<DiscoveredHazard>): void {
+        this.patrolPathfinder.startNewSearch(this.x, this.y, this.x, 1200);
+
+        let finished = false;
+        let safetyCounter = 0;
+        while (!finished && safetyCounter < 10) {
+            safetyCounter++;
+            finished = this.patrolPathfinder.searchStep(1000, hazards);
+        }
+
+        this.cachedPatrolPath = this.patrolPathfinder.compileFinalPath(hazards);
+    }
+
+    /**
+     * Возвращает копию патрульного маршрута.
+     * @returns массив Waypoint.
+     */
+    public getPatrolPathCopy(): Array<Waypoint> {
+        return this.cachedPatrolPath.map(wp => ({ x: wp.x, y: wp.y }));
     }
 }

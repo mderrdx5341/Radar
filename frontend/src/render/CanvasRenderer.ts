@@ -169,7 +169,8 @@ export class CanvasRenderer {
             view.debug.hazards,
             view.debug.spawnNodes,
             view.debug.showPaths,
-            view.debug.showAStar
+            view.debug.showAStar,
+            view.scouts
             );
         }
 
