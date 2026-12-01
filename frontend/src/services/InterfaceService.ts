@@ -5,7 +5,6 @@
 import { InputManager } from './InputManager';
 import { CameraSystem } from './CameraSystem';
 import { Player } from './Player';
-import { GameState } from './GameState';
 import { EntityController, TurretController, RadarController, BuildingController } from '../controllers';
 
 /**
@@ -36,7 +35,7 @@ export class InterfaceService {
      * @param player - Player.
      * @param state - GameState.
      */
-    public handleLeftClick(screenX: number, screenY: number, canvasHeight: number, camera: CameraSystem, player: Player, state: GameState): void {
+    public handleLeftClick(screenX: number, screenY: number, canvasHeight: number, camera: CameraSystem, player: Player): void {
 
         // 1. ПРОВЕРКА КЛИКА ПО НИЖНЕЙ ПАНЕЛИ HUD (Выбор построек в магазине)
         if (screenY >= canvasHeight - 60) {
@@ -53,7 +52,7 @@ export class InterfaceService {
 
                 if (screenX >= btnX && screenX <= btnX + btnWidth) {
                     const selectedType = buttons[i];
-                    state.player.placement.selectBuilding(selectedType);
+                    player.placement.selectBuilding(selectedType);
                     console.log(`[HUD Магазин]: Выбран призрачный чертеж здания: ${selectedType}`);
                     return; 
                 }

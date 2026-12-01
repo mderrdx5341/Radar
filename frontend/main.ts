@@ -75,7 +75,7 @@ input.onKeyPress('KeyL', () => {
 });
 
 input.onMouseClick(0, (screenX, screenY) => {
-    state.interfaceService.handleLeftClick(screenX, screenY, canvas.height, camera, state.player, state);
+    state.interfaceService.handleLeftClick(screenX, screenY, canvas.height, camera, state.player);
 });
 
 input.onMouseClick(2, (screenX, screenY) => {
@@ -97,7 +97,6 @@ function gameTick(timestamp: number) {
 
     const worldMouse = camera.screenToWorld(mousePos.x, mousePos.y);
 
-    state.interfaceService.update(input, worldMouse);
     state.update(deltaTime, input, worldMouse);
 
     renderer.render(buildRenderView());
