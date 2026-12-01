@@ -5,10 +5,12 @@
  * При уничтожении передаёт координаты ПВО для перестройки маршрутов.
  */
 import { KamikazeDrone } from './drones/KamikazeDrone';
+import { Scout } from './drones/Scout';
 
 import { RouteManager } from './routes/RouteManager';
 import { SpawnNode } from './routes/SpawnNode';
-import { IAttackable, IExplosionSite } from '../combat';
+import { Intelligence } from './intelligence';
+import { IAttackable, IExplosionSite, ITargetable } from '../combat';
 
 
 /**
@@ -18,6 +20,11 @@ import { IAttackable, IExplosionSite } from '../combat';
 export class Swarm {
     /** Активные БПЛА-камикадзе. */
     public invaders: Array<KamikazeDrone> = new Array<KamikazeDrone>();
+    /** Активные разведчики. */
+    public scouts: Array<Scout> = new Array<Scout>();
+    /** Разведсеть — единственный источник целей роя (Шаг C). */
+    public intelligence: Intelligence = new Intelligence();
+
     /** Менеджер маршрутизации: точки спавна и обнаруженные опасности. */
     public routeManager: RouteManager;
     /** Точки спавна (бункеры). */
@@ -36,7 +43,9 @@ export class Swarm {
      */
     public initSwarm(): void {
         this.invaders = new Array<KamikazeDrone>();
+        this.scouts = new Array<Scout>();
         this.spawnNodes = new Array<SpawnNode>();
+        this.intelligence.reset();
         
         this.routeManager.spawnPoints.forEach((spawnX, index) => {
             const node = new SpawnNode(spawnX, -50, index);
@@ -47,6 +56,9 @@ export class Swarm {
             const invader = new KamikazeDrone(node.x, Math.floor(Math.random() * -300) - 50);
             invader.spawnPointX = node.x; 
             this.invaders.push(invader);
+
+            const scout = new Scout(node.x, Math.floor(Math.random() * -300) - 50);
+            this.scouts.push(scout);
         });
     }
 
@@ -58,6 +70,68 @@ export class Swarm {
         const sites = this.pendingExplosions;
         this.pendingExplosions = [];
         return sites;
+    }
+
+/**
+ * Сводный список воздушных целей для игрока: камикадзе + разведчики.
+ * @returns все БПЛА как ITargetable.
+ */
+    public getCombatTargets(): Array<ITargetable> {
+        return [...this.invaders, ...this.scouts];
+    }
+
+    /**
+     * Такт разведки: движение разведчиков, сканирование зданий,
+     * доклады в разведсеть, обработка сбитых и респавн.
+     * @param deltaTime - время с последнего кадра.
+     * @param buildings - здания Player (сенсорам нужен список для сканирования).
+     */
+    public runRecon(deltaTime: number, buildings: Array<IAttackable>): void {
+        const hazards = this.routeManager.getDiscoveredHazards();
+
+        for (let i = 0; i < this.scouts.length; i++) {
+            const scout = this.scouts[i];
+            scout.updateVisibility(deltaTime);
+
+            // Сбитый разведчик: сливает координаты ПВО и уходит на респавн
+            if (scout.hp <= 0) {
+                scout.attackers.forEach(attacker => {
+                    const beforeCount = hazards.length;
+                    this.routeManager.reportHazard(attacker);
+                    if (hazards.length > beforeCount) {
+                        const idx = this.spawnNodes.findIndex(node => node.x === scout.spawnPointX);
+                        if (idx !== -1) this.spawnNodes[idx].triggerRecalculate(hazards, buildings);
+                    }
+                });
+
+                scout.attackers = new Array();
+                scout.y = Math.floor(Math.random() * -200) - 40;
+                scout.x = scout.spawnPointX;
+                scout.hp = 60;
+                scout.visibilityTimer = 0;
+                continue;
+            }
+
+            // Дошёл до низа карты — уходи наверх и заходи на новый проход
+            if (scout.y >= 1200) {
+                scout.y = Math.floor(Math.random() * -200) - 40;
+                continue;
+            }
+
+            scout.moveDown();
+
+            // Сканирование: докладывает каждое здание в радиусе обзора.
+            // Дедупликация — внутри разведсети, повторы бесплатны.
+            for (const building of buildings) {
+                if (building.isDestroyed) continue;
+                const dx = building.x - scout.x;
+                const dy = building.y - scout.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist <= scout.detectionRadius) {
+                    this.intelligence.reportBuilding(building);
+                }
+            }
+        }
     }
 
     /**

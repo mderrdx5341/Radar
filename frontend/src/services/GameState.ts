@@ -97,10 +97,13 @@ export class GameState {
         this.player.clearActiveTargets();
 
         // Игрок сканирует рой
-        this.player.update(deltaTime, this.swarm.invaders);
+        this.player.update(deltaTime, this.swarm.getCombatTargets());
 
         // Рой двигается и фиксирует точки подлёта
         const downedCount = this.swarm.update(deltaTime, this.player.buildings);
+
+        // Разведчики патрулируют и докладывают о найденных зданиях
+        this.swarm.runRecon(deltaTime, this.player.buildings);
 
         // Прибывшие камикадзе обрабатывает менеджер взрывов
         const destroyedBuildings = this.explosionManager.processExplosions(

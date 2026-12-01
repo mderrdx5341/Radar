@@ -6,6 +6,7 @@
 import { Building, PowerNode, RepairBay, AmmoDepot } from '../buildings';
 import { Radar, Turret } from '../units';
 import { KamikazeDrone } from '../enemy/drones/KamikazeDrone';
+import type { Scout } from '../enemy/drones/Scout';
 import { SpawnNode } from '../enemy/routes/SpawnNode';
 import { DiscoveredHazard } from '../enemy/routes/DiscoveredHazard';
 
@@ -45,6 +46,7 @@ export interface RenderView {
     radars: Radar[];
     turrets: Turret[];
     drones: KamikazeDrone[];
+    scouts: Array<Scout>;
     selected: SelectedEntity | null;
     ghostType: string | null;
     ghostX: number;

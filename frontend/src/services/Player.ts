@@ -3,7 +3,7 @@
  * @module Player
  */
 import { Radar, Turret } from '../units';
-import { KamikazeDrone } from '../enemy/drones';
+import { ITargetable } from '../combat';
 import { Building, PowerNode, RepairBay, AmmoDepot } from '../buildings';
 import { PlacementManager } from './PlacementManager';
 
@@ -22,7 +22,7 @@ export class Player {
     /** Менеджер размещения зданий. */
     public placement: PlacementManager = new PlacementManager();
     /** Обнаруженные БПЛА (под прицелом РЛС/ПВО). */
-    public activeTargets: Array<KamikazeDrone> = new Array<KamikazeDrone>();
+    public activeTargets: Array<ITargetable> = new Array<ITargetable>();
 
     constructor() {
         this.initStartingUnits();
@@ -55,7 +55,7 @@ export class Player {
      * Регистрация обнаруженного БПЛА.
      * @param invader - обнаруженный БПЛА.
      */
-    public registerDetectedTarget(invader: KamikazeDrone): void {
+    public registerDetectedTarget(invader: ITargetable): void {
         if (invader.hp > 0 && !this.activeTargets.includes(invader)) {
             this.activeTargets.push(invader);
         }
@@ -132,7 +132,7 @@ export class Player {
      * @param deltaTime - время с последнего кадра.
      * @param allInvaders - все БПЛА для сканирования РЛС.
      */
-    public update(deltaTime: number, allInvaders: Array<KamikazeDrone>): void {
+    public update(deltaTime: number, allInvaders: Array<ITargetable>): void {
         const liveBuildings = this.buildings.filter(b => !b.isDestroyed);
         const powerNodes = liveBuildings.filter(b => b.type === 'POWER') as Array<PowerNode>;
         const repairBays = liveBuildings.filter(b => b.type === 'REPAIR') as Array<RepairBay>;

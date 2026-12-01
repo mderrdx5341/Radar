@@ -11,6 +11,7 @@ import { UIRenderer } from './UIRenderer';
 import { RadarRenderer } from './RadarRenderer';
 import { TurretRenderer } from './TurretRenderer';
 import { KamikazeDroneRenderer } from './KamikazeDroneRenderer';
+import { ScoutsRenderer } from './enemy/ScoutsRenderer';
 import { PowerNodeRenderer } from './PowerNodeRenderer';
 import { RepairBayRenderer } from './RepairBayRenderer';
 import { ResourceHarvesterRenderer } from './ResourceHarvesterRenderer';
@@ -36,7 +37,8 @@ export class CanvasRenderer {
     private turretRenderer: TurretRenderer;
 /** Рендерер БПЛА. */
     private kamikazeDroneRenderer: KamikazeDroneRenderer;
-
+/** Рендерер разведчиков. */
+    private scoutsRenderer: ScoutsRenderer;
 /** Рендерер энергоблока. */
     private powerNodeRenderer: PowerNodeRenderer;
 /** Рендерер ремонтного депо. */
@@ -63,6 +65,7 @@ export class CanvasRenderer {
         this.radarRenderer = new RadarRenderer(this.ctx);
         this.turretRenderer = new TurretRenderer(this.ctx);
         this.kamikazeDroneRenderer = new KamikazeDroneRenderer(this.ctx);
+        this.scoutsRenderer = new ScoutsRenderer(this.ctx);
 
         this.powerNodeRenderer = new PowerNodeRenderer(this.ctx);
         this.repairBayRenderer = new RepairBayRenderer(this.ctx);
@@ -191,6 +194,11 @@ export class CanvasRenderer {
 
         // 6. Отрисовка роя БПЛА камикадзе
         this.kamikazeDroneRenderer.drawAll(view.drones);
+
+        // 6.2. Отрисовка разведчиков роя
+        this.scoutsRenderer.drawAll(view.scouts, null);
+
+
 
         // 6.1. Отрисовка расходящихся колец ударной волны взрыва (AoE 40px)
         const explosions = view.explosions;

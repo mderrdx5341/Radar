@@ -18,6 +18,7 @@ function buildRenderView(): RenderView {
         radars: state.player.radars,
         turrets: state.player.turrets,
         drones: state.swarm.invaders,
+        scouts: state.swarm.scouts,
         selected,
         ghostType: state.player.placement.currentBuildType ?? null,
         ghostX: state.interfaceService.worldMouse.x,

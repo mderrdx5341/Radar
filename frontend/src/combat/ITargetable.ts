@@ -6,7 +6,7 @@
 import { IAttacker } from './IAttacker';
 
 /** Тип цели для логики выбора целей ПВО. */
-export type TargetType = 'DRONE';
+export type TargetType = 'DRONE' | 'SCOUT';
 
 /** Обнаруживаемая и поражаемая цель. */
 export interface ITargetable {
