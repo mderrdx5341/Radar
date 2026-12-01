@@ -28,7 +28,9 @@ export class KamikazeDrone implements ITargetable {
     /** Текущий угол движения (в радианах). Изначально вниз (Math.PI / 2). */
     public moveAngle: number = Math.PI / 2;
     // Ограничение на скорость поворота за один кадр (инерция дуги)
-    private turnSpeedMax: number = 0.045; 
+    private turnSpeedMax: number = 0.045;
+    /** Получен ли приказ на вылет (маршрут построен по разведсети). */
+    public isLaunched: boolean = false;
 
     /** Индивидуальный путевой лист от RouteManager. */
     public waypoints: Waypoint[] = [];

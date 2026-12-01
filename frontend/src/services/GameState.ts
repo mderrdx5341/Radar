@@ -57,9 +57,6 @@ export class GameState {
         
         this.player.initStartingUnits();
         this.swarm.initSwarm();
-
-        // Прошиваем БПЛА путями по стартовым бункерам
-        this.swarm.buildInitialFlightPlans(this.player.buildings);
     }
 
     /** Переключение режима отладки (клавиша K). */
@@ -73,12 +70,12 @@ export class GameState {
         this.isWaveDebugMode = !this.isWaveDebugMode;
     }
 
-/**
- * Основной игровой цикл: обновление UI, игрока и роя.
- * @param deltaTime - время с последнего кадра.
- * @param input - менеджер ввода.
- * @param worldMouse - координаты мыши в мире.
- */
+    /**
+     * Основной игровой цикл: обновление UI, игрока и роя.
+     * @param deltaTime - время с последнего кадра.
+     * @param input - менеджер ввода.
+     * @param worldMouse - координаты мыши в мире.
+     */
     public update(deltaTime: number, input: InputManager, worldMouse: { x: number, y: number }): void {
         this.interfaceService.update(input, worldMouse);
 
@@ -96,13 +93,13 @@ export class GameState {
         // Очищаем список целей перед кадром
         this.player.clearActiveTargets();
 
-        // Игрок сканирует рой
+        // Игрок сканирует весь воздушный флот роя (камикадзе + разведчики)  // <-- ИЗМЕНЕНО
         this.player.update(deltaTime, this.swarm.getCombatTargets());
 
-        // Рой двигается и фиксирует точки подлёта
-        const downedCount = this.swarm.update(deltaTime, this.player.buildings);
+        // Рой двигается — цели берёт только из разведсети                  // <-- ИЗМЕНЕНО
+        const downedCount = this.swarm.update(deltaTime);
 
-        // Разведчики патрулируют и докладывают о найденных зданиях
+        // Разведчики патрулируют и докладывают о найденных зданиях         // <-- ДОБАВЛЕНО
         this.swarm.runRecon(deltaTime, this.player.buildings);
 
         // Прибывшие камикадзе обрабатывает менеджер взрывов
@@ -120,6 +117,10 @@ export class GameState {
             }
         }
 
+        // Синхронизация разведсети роя: уничтоженные здания вылетают из сети  // <-- ДОБАВЛЕНО
+        this.swarm.intelligence.forgetBuildings(destroyedBuildings);
+
         this.score += downedCount;
     }
+
 }

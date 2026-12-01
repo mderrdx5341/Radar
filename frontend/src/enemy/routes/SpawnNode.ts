@@ -3,9 +3,9 @@
  * Содержит личный A* pathfinder для построения маршрутов.
  * @module SpawnNode
  */
-import { Waypoint} from './Waypoint';
+import { Waypoint } from './Waypoint';
 import { DiscoveredHazard } from './DiscoveredHazard';
-import { IAttackable  } from '../../combat';
+import { DiscoveredBuilding } from '../intelligence';
 import { TangentPathfinder } from './TangentPathfinder';
 
 /**
@@ -25,15 +25,16 @@ export class SpawnNode {
     public pathfinder: TangentPathfinder;
     /** Идёт ли поиск пути. */
     public isSearching: boolean = false;
-    /** Текущая целевая цель. */
-    public currentTargetBuilding: IAttackable | null = null;
+    /** Текущая цель точки взлёта — снимок из разведсети. */
+    public currentTarget: DiscoveredBuilding | null = null;
 
-    /**
-     * Создаёт точку спавна.
-     * @param x - координата X.
-     * @param y - координата Y.
-     * @param index - индекс.
-     */
+
+/**
+ * Создаёт точку спавна.
+ * @param x - координата X.
+ * @param y - координата Y.
+ * @param index - индекс.
+ */
     constructor(x: number, y: number, index: number) {
         this.x = x;
         this.y = y;
@@ -54,18 +55,18 @@ export class SpawnNode {
      * @param hazards - обнаруженные опасности.
      * @param buildings - здания Player.
      */
-    public triggerRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<IAttackable>): void {
-        const activeBuildings = buildings.filter(b => !b.isDestroyed);
-        if (activeBuildings.length === 0) {
-            this.cachedPath = [{ x: this.x, y: this.y }, { x: this.x, y: 1200 }];
+    public triggerRecalculate(hazards: Array<DiscoveredHazard>, targets: Array<DiscoveredBuilding>): void {
+        if (targets.length === 0) {
+            this.cachedPath = new Array<Waypoint>();
             this.isSearching = false;
-            this.currentTargetBuilding = null;
+            this.currentTarget = null;
             return;
         }
 
-        this.currentTargetBuilding = activeBuildings[this.index % activeBuildings.length];
-        this.pathfinder.startNewSearch(this.x, this.y, this.currentTargetBuilding.x, this.currentTargetBuilding.y);
-        this.isSearching = true; 
+        const target = targets[this.index % targets.length];
+        this.currentTarget = target;
+        this.pathfinder.startNewSearch(this.x, this.y, target.x, target.y);
+        this.isSearching = true;
     }
 
     /**
@@ -73,17 +74,17 @@ export class SpawnNode {
      * @param hazards - обнаруженные опасности.
      * @param buildings - здания Player.
      */
-    public instantRecalculate(hazards: Array<DiscoveredHazard>, buildings: Array<IAttackable>): void {
-        const activeBuildings = buildings.filter(b => !b.isDestroyed);
-        if (activeBuildings.length === 0) {
-            this.cachedPath = [{ x: this.x, y: this.y }, { x: this.x, y: 1200 }];
+    public instantRecalculate(hazards: Array<DiscoveredHazard>, targets: Array<DiscoveredBuilding>): void {
+        if (targets.length === 0) {
+            this.cachedPath = new Array<Waypoint>();
+            this.currentTarget = null;
             return;
         }
 
-        this.currentTargetBuilding = activeBuildings[this.index % activeBuildings.length];
-        this.pathfinder.startNewSearch(this.x, this.y, this.currentTargetBuilding.x, this.currentTargetBuilding.y);
-        
-        // Форсируем цикл: крутим по 1000 шагов, пока А* не скажет true (на пустой карте это займет 1 итерацию)
+        const target = targets[this.index % targets.length];
+        this.currentTarget = target;
+        this.pathfinder.startNewSearch(this.x, this.y, target.x, target.y);
+
         let finished = false;
         let safetyCounter = 0;
         while (!finished && safetyCounter < 10) {
