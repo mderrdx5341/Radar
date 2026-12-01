@@ -81,8 +81,8 @@ export class TurretRenderer {
             2.5
         );
 
-        // 5. Отрисовка боевого лазерного луча
-        if (turret.currentTarget) {
+        // 5. Отрисовка боевого лазерного луча (только в момент выстрела)
+        if (turret.currentTarget && turret.firingTimer > 0) {
             const dx = turret.currentTarget.x - turret.x;
             const dy = turret.currentTarget.y - turret.y;
             const targetAngle = Math.atan2(dy, dx);

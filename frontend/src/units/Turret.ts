@@ -61,6 +61,8 @@ export class Turret implements IAttacker {
     public hasPenalty: boolean = false;
     /** Огонь по текущей цели уже открыт — цель захвачена и не подлежит пересмотру */
     private isEngaging: boolean = false;
+    /** Таймер видимости лазерного луча после выстрела (мс). */
+    public firingTimer: number = 0;
 
     /**
      * Создаёт турель ПВО.
@@ -131,6 +133,9 @@ export class Turret implements IAttacker {
  * @param hasGlobalRadar - есть ли активная РЛС.
  */
     public attack(allInvaders: Array<ITargetable>, deltaTime: number, hasGlobalRadar: boolean): void {
+        // Лазер гаснет сам: таймер выстрела тикает вниз каждый кадр
+        this.firingTimer = Math.max(0, this.firingTimer - deltaTime);
+
         const currentMaxCapacity = this.hasPenalty ? 5 : this.magazineSize;
         // Дальность предварительного наведения ствола по данным РЛС
         const trackingRange = 220;
@@ -244,6 +249,7 @@ export class Turret implements IAttacker {
                         this.isEngaging = true;
                         this.currentTarget.hp -= 15;
                         this.currentAmmo--;
+                        this.firingTimer = 150; // Луч вспыхивает на 150 мс после выстрела
 
                         if (!this.currentTarget.attackers.includes(this)) {
                             this.currentTarget.attackers.push(this);
