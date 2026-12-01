@@ -65,14 +65,12 @@ export class RadarRenderer {
         // =============================================================
         // 2. ОТРИСОВКА КОРПУСА РЛС И ПОВОРОТНОЙ АНТЕННЫ
         // =============================================================
-        // Базовая платформа радара (круглый купол 15px)
+        // Корпус РЛС — квадрат 20x20, как у призрака чертежа
         this.ctx.fillStyle = '#1f6feb';
         this.ctx.strokeStyle = selectedEntity === radar ? '#58a6ff' : '#38bdf8'; // Подсветка при выделении ЛКМ
         this.ctx.lineWidth = 2;
-        this.ctx.beginPath();
-        this.ctx.arc(radar.x, radar.y, 12, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.stroke();
+        this.ctx.fillRect(radar.x - 10, radar.y - 10, 20, 20);
+        this.ctx.strokeRect(radar.x - 10, radar.y - 10, 20, 20);
 
         // Отрисовка вращающейся/направляемой стрелы излучателя (антенны РЛС)
         if (radar.isPowered) {
